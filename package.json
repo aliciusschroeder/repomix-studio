@@ -3,7 +3,14 @@
   "displayName": "Repomix Studio",
   "description": "%extension.description%",
   "version": "0.1.0",
-  "publisher": "repomix-studio",
+  "publisher": "aliciusschroeder",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aliciusschroeder/repomix-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aliciusschroeder/repomix-studio/issues"
+  },
   "license": "MIT",
   "private": true,
   "engines": {
@@ -368,6 +375,15 @@
             "order": 1,
             "markdownDescription": "%cfg.pack.runner%"
           },
+          "repomixStudio.pack.defaultMode": {
+            "type": "string",
+            "enum": ["file", "clipboard", "both"],
+            "enumItemLabels": ["%cfg.pack.defaultMode.file.label%", "%cfg.pack.defaultMode.clipboard.label%", "%cfg.pack.defaultMode.both.label%"],
+            "enumDescriptions": ["%cfg.pack.defaultMode.file%", "%cfg.pack.defaultMode.clipboard%", "%cfg.pack.defaultMode.both%"],
+            "default": "file",
+            "order": 0,
+            "markdownDescription": "%cfg.pack.defaultMode%"
+          },
           "repomixStudio.pack.terminalCommand": {
             "type": "string",
             "default": "npx --yes repomix",
@@ -414,10 +430,18 @@
             "order": 2,
             "markdownDescription": "%cfg.ui.animations%"
           },
+          "repomixStudio.ui.scopeEditorLocation": {
+            "type": "string",
+            "enum": ["active", "beside"],
+            "enumDescriptions": ["%cfg.ui.scopeEditorLocation.active%", "%cfg.ui.scopeEditorLocation.beside%"],
+            "default": "active",
+            "order": 3,
+            "markdownDescription": "%cfg.ui.scopeEditorLocation%"
+          },
           "repomixStudio.statusBar.enabled": {
             "type": "boolean",
             "default": true,
-            "order": 3,
+            "order": 4,
             "markdownDescription": "%cfg.statusBar.enabled%"
           }
         }

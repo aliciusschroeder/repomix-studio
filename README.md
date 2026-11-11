@@ -6,7 +6,6 @@ shows, while you edit it, which files a pack will contain, what they cost in tok
 out. Changes go straight into your `repomix.config.json`, so the Repomix command line and your teammates see the
 same configuration. Repomix Studio is not affiliated with or endorsed by the Repomix project.
 
-<!-- Screenshot 1 of 3: the sidebar view. File: media/screenshots/sidebar.png -->
 ![The Repomix Studio sidebar with the token total, the weight bar and the settings sections](media/screenshots/sidebar.png)
 
 ## What you can do
@@ -31,7 +30,6 @@ same configuration. Repomix Studio is not affiliated with or endorsed by the Rep
 - **Pack.** Pack to a file, to the clipboard, or both, with the Repomix version bundled in the extension. The
   result shows the real token total, the output file, and the files the secret scan removed.
 
-<!-- Screenshot 2 of 3: the Scope Editor tab. File: media/screenshots/scope-editor.png -->
 ![The Scope Editor with the rules, the file tree and the insights column](media/screenshots/scope-editor.png)
 
 ## The Scope Editor
@@ -56,8 +54,9 @@ the tab opened, and Undo and Redo. Below it are three columns.
 
 The tree works with the keyboard: arrow keys, Home and End, type-ahead, Space to tick and Enter to open.
 
-<!-- Screenshot 3 of 3: processing previews. File: media/screenshots/processing.png -->
-![Processing measurements next to a diff of a compressed file](media/screenshots/processing.png)
+![The treemap view of the files in scope, sized by tokens and coloured by top-level folder](media/screenshots/map.png)
+
+![The Processing tab with measured savings and the files Compress code changes most](media/screenshots/processing.png)
 
 ## How it stays exact
 
@@ -159,6 +158,7 @@ are edited in the sidebar.
 
 | Setting | Default | What it does |
 |---|---|---|
+| `repomixStudio.pack.defaultMode` | `"file"` | What the Pack button and the Pack command produce. The other choices stay available in the button's menu. `file`: Write the output file configured in the Repomix config. `clipboard`: Copy the output to the clipboard and leave no file behind. `both`: Write the output file and copy it to the clipboard. |
 | `repomixStudio.pack.runner` | `"builtin"` | How Pack runs Repomix. `builtin`: Use the Repomix version bundled with this extension. Works offline, shows progress and a result summary. `terminal`: Run `repomixStudio.pack.terminalCommand` in an integrated terminal, for example to use the version installed in your project. |
 | `repomixStudio.pack.terminalCommand` | `"npx --yes repomix"` | Command used when `repomixStudio.pack.runner` is set to Terminal command. The config file is passed with `--config`. |
 | `repomixStudio.pack.afterPack` | `"nothing"` | What happens right after a successful pack with the built-in runner. `nothing`: Show the result in the panel. `open`: Open the output file in the editor. `copy`: Copy the output to the clipboard. `reveal`: Reveal the output file in the Explorer view. |
@@ -171,6 +171,7 @@ are edited in the sidebar.
 |---|---|---|
 | `repomixStudio.ui.showAdvancedSettings` | `false` | Always show advanced Repomix settings in the panel instead of folding them behind a Show more link. |
 | `repomixStudio.ui.animations` | `true` | Animate numbers and bars when the scope changes. The Reduce Motion accessibility setting always wins. |
+| `repomixStudio.ui.scopeEditorLocation` | `"active"` | Where the Scope Editor tab opens. `active`: In the active editor group. `beside`: Beside the active editor, so a file stays visible next to it. |
 | `repomixStudio.statusBar.enabled` | `true` | Show the token count of the current scope in the status bar. |
 
 <!-- settings:end -->

@@ -59,6 +59,7 @@ export function baseState(config: RepomixConfig = DEFAULT_CONFIG): StudioState {
       openFileOnClick: false,
       excludeTarget: 'customPatterns',
       measure: 'auto',
+      packMode: 'file',
     },
   };
 }

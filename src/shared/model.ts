@@ -441,6 +441,8 @@ export interface UiPrefs {
   openFileOnClick: boolean;
   excludeTarget: 'customPatterns' | 'repomixignore';
   measure: 'auto' | 'onDemand';
+  /** What the Pack button produces (`repomixStudio.pack.defaultMode`). */
+  packMode: PackMode;
 }
 
 export interface HistoryState {

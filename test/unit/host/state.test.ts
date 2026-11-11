@@ -68,6 +68,7 @@ describe('readSettings', () => {
       openFileOnClick: false,
       excludeTarget: 'customPatterns',
       measure: 'onDemand',
+      packMode: 'file',
     });
     expect(engineOptionsOf(settings)).toEqual({
       maxFiles: 50000,

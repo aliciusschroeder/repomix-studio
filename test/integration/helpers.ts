@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as vscode from 'vscode';
 import type { TestApi } from '../../src/host/extension';
 
-export const EXTENSION_ID = 'repomix-studio.repomix-studio';
+export const EXTENSION_ID = 'aliciusschroeder.repomix-studio';
 
 export async function activate(): Promise<TestApi> {
   const extension = vscode.extensions.getExtension<TestApi>(EXTENSION_ID);

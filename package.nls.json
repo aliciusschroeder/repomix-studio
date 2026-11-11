@@ -89,6 +89,13 @@
   "cfg.transforms.measure.onDemand": "Only when you ask in the Processing section or the Scope Editor.",
   "cfg.transforms.autoMeasureMaxFiles": "Background measuring is skipped when more than this many files are in scope. You can still measure on demand.",
 
+  "cfg.pack.defaultMode": "What the Pack button and the Pack command produce. The other choices stay available in the button's menu.",
+  "cfg.pack.defaultMode.file.label": "Output file",
+  "cfg.pack.defaultMode.clipboard.label": "Clipboard only",
+  "cfg.pack.defaultMode.both.label": "Output file and clipboard",
+  "cfg.pack.defaultMode.file": "Write the output file configured in the Repomix config.",
+  "cfg.pack.defaultMode.clipboard": "Copy the output to the clipboard and leave no file behind.",
+  "cfg.pack.defaultMode.both": "Write the output file and copy it to the clipboard.",
   "cfg.pack.runner": "How Pack runs Repomix.",
   "cfg.pack.runner.builtin.label": "Built-in Repomix",
   "cfg.pack.runner.terminal.label": "Terminal command",
@@ -108,6 +115,9 @@
 
   "cfg.ui.showAdvancedSettings": "Always show advanced Repomix settings in the panel instead of folding them behind a Show more link.",
   "cfg.ui.animations": "Animate numbers and bars when the scope changes. The Reduce Motion accessibility setting always wins.",
+  "cfg.ui.scopeEditorLocation": "Where the Scope Editor tab opens.",
+  "cfg.ui.scopeEditorLocation.active": "In the active editor group.",
+  "cfg.ui.scopeEditorLocation.beside": "Beside the active editor, so a file stays visible next to it.",
   "cfg.statusBar.enabled": "Show the token count of the current scope in the status bar.",
 
   "walk.title": "Get started with Repomix Studio",
