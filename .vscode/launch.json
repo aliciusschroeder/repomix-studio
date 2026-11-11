@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}"],
+      "outFiles": ["${workspaceFolder}/dist/**/*.js", "${workspaceFolder}/dist/**/*.mjs"],
+      "preLaunchTask": "npm: build"
+    },
+    {
+      "name": "Run Extension (watch)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}"],
+      "outFiles": ["${workspaceFolder}/dist/**/*.js", "${workspaceFolder}/dist/**/*.mjs"],
+      "preLaunchTask": "npm: watch"
+    },
+    {
+      "name": "Attach to Engine",
+      "type": "node",
+      "request": "attach",
+      "processId": "${command:PickProcess}",
+      "outFiles": ["${workspaceFolder}/dist/**/*.mjs"]
+    }
+  ]
+}
