@@ -1,0 +1,114 @@
+/*
+ * Design tokens. Every colour the UI uses is derived here from VS Code's theme variables, so the rest of the
+ * stylesheets never name a theme variable directly (except the weight palette, which is data-driven).
+ */
+:root {
+  /* Type */
+  --rs-font: var(--vscode-font-family);
+  --rs-mono: var(--vscode-editor-font-family);
+  --rs-text: var(--vscode-font-size, 13px);
+  --rs-text-2: 12px;
+  --rs-text-3: 11px;
+  --rs-total-size: 22px;
+
+  /* Text colours */
+  --rs-fg: var(--vscode-foreground);
+  --rs-strong: var(--vscode-settings-headerForeground, var(--vscode-foreground));
+  --rs-muted: var(--vscode-descriptionForeground);
+  --rs-disabled: var(--vscode-disabledForeground);
+  --rs-link: var(--vscode-textLink-foreground);
+  --rs-link-active: var(--vscode-textLink-activeForeground);
+  --rs-icon: var(--vscode-icon-foreground, var(--vscode-foreground));
+
+  /* Surfaces and lines */
+  --rs-surface: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --rs-hairline: var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border, transparent));
+  --rs-hover: var(--vscode-toolbar-hoverBackground, transparent);
+  --rs-hover-outline: transparent;
+  --rs-row-hover: var(--vscode-list-hoverBackground, transparent);
+  --rs-focus: var(--vscode-focusBorder);
+  --rs-active-bg: var(--vscode-inputOption-activeBackground, transparent);
+  --rs-active-border: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+  --rs-active-fg: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+  --rs-panel-border: var(--vscode-widget-border, transparent);
+
+  /* Meaning */
+  --rs-warning: var(--vscode-editorWarning-foreground);
+  --rs-error: var(--vscode-editorError-foreground);
+  --rs-info: var(--vscode-editorInfo-foreground, var(--vscode-textLink-foreground));
+  --rs-success: var(--vscode-testing-iconPassed, var(--vscode-gitDecoration-addedResourceForeground));
+  --rs-gain: var(--vscode-gitDecoration-addedResourceForeground);
+  --rs-loss: var(--vscode-gitDecoration-deletedResourceForeground);
+  --rs-ignored: var(--vscode-gitDecoration-ignoredResourceForeground);
+  --rs-modified: var(--vscode-settings-modifiedItemIndicator);
+
+  /* Weight strip */
+  --rs-track: color-mix(in srgb, var(--vscode-foreground) 14%, transparent);
+  --rs-track-border: transparent;
+  --rs-strip-other: color-mix(in srgb, var(--vscode-foreground) 40%, transparent);
+  --rs-strip-height: 6px;
+
+  /* Controls */
+  --rs-input-bg: var(--vscode-input-background);
+  --rs-input-fg: var(--vscode-input-foreground, var(--vscode-foreground));
+  --rs-input-border: var(--vscode-input-border, transparent);
+  --rs-placeholder: var(--vscode-input-placeholderForeground);
+  --rs-check-bg: var(--vscode-checkbox-background);
+  --rs-check-border: var(--vscode-checkbox-border);
+  --rs-check-fg: var(--vscode-checkbox-foreground);
+  --rs-select-bg: var(--vscode-dropdown-background);
+  --rs-select-fg: var(--vscode-dropdown-foreground, var(--vscode-foreground));
+  --rs-select-border: var(--vscode-dropdown-border, var(--vscode-input-border, transparent));
+  --rs-btn-bg: var(--vscode-button-background);
+  --rs-btn-fg: var(--vscode-button-foreground);
+  --rs-btn-hover: var(--vscode-button-hoverBackground);
+  --rs-btn-border: var(--vscode-button-border, transparent);
+  --rs-btn-separator: var(--vscode-button-separator, transparent);
+  --rs-btn2-bg: var(--vscode-button-secondaryBackground, transparent);
+  --rs-btn2-fg: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  --rs-btn2-hover: var(--vscode-button-secondaryHoverBackground, var(--rs-hover));
+
+  /* Popovers */
+  --rs-pop-bg: var(--vscode-editorHoverWidget-background);
+  --rs-pop-fg: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground));
+  --rs-pop-border: var(--vscode-editorHoverWidget-border, var(--vscode-widget-border, transparent));
+  --rs-pop-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent);
+  --rs-menu-bg: var(--vscode-menu-background);
+  --rs-menu-fg: var(--vscode-menu-foreground);
+  --rs-menu-border: var(--vscode-menu-border, transparent);
+  --rs-menu-sel-bg: var(--vscode-menu-selectionBackground, transparent);
+  --rs-menu-sel-fg: var(--vscode-menu-selectionForeground, var(--vscode-menu-foreground));
+  --rs-menu-sel-border: var(--vscode-menu-selectionBorder, transparent);
+  --rs-toast-bg: var(--vscode-notifications-background, var(--vscode-editorWidget-background));
+  --rs-toast-fg: var(--vscode-notifications-foreground, var(--vscode-foreground));
+  --rs-toast-border: var(--vscode-notifications-border, var(--vscode-widget-border, transparent));
+
+  /* Banner */
+  --rs-banner-bg: color-mix(in srgb, var(--vscode-foreground) 5%, transparent);
+
+  /* Metrics */
+  --rs-pad: 8px;
+  --rs-indent: 18px;
+  --rs-row: 22px;
+  --rs-form-row: 26px;
+  --rs-radius: 2px;
+}
+
+body[data-view='editor'] {
+  --rs-surface: var(--vscode-editor-background);
+  --rs-pad: 12px;
+}
+
+/* High contrast: borders carry what colour and fills carry elsewhere. */
+body.vscode-high-contrast {
+  --rs-hairline: var(--vscode-contrastBorder);
+  --rs-panel-border: var(--vscode-contrastBorder);
+  --rs-hover: transparent;
+  --rs-hover-outline: var(--vscode-contrastActiveBorder);
+  --rs-row-hover: transparent;
+  --rs-track: transparent;
+  --rs-track-border: var(--vscode-contrastBorder);
+  --rs-banner-bg: transparent;
+  --rs-menu-sel-border: var(--vscode-contrastActiveBorder);
+  --rs-btn-separator: var(--vscode-button-foreground);
+}

@@ -1,0 +1,322 @@
+/* Page, type, focus, motion switches and shared bits. */
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  /* VS Code's default webview stylesheet pads the body by 20px; the sidebar uses its own gutter. */
+  padding: 0;
+  min-height: 100%;
+  background: var(--rs-surface);
+  color: var(--rs-fg);
+  font-family: var(--rs-font);
+  font-size: var(--rs-text);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+#root {
+  min-height: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: default;
+}
+
+p {
+  margin: 0;
+}
+
+code {
+  font-family: var(--rs-mono);
+  font-size: var(--rs-text-2);
+  color: inherit;
+  background: none;
+  padding: 0;
+}
+
+/* One focus ring for everything, as specified: 1px focus border drawn inside. */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: -1px;
+}
+
+.codicon {
+  font-size: 16px;
+  color: var(--rs-icon);
+}
+
+/* Progress spinners and everything else that moves stop under reduced motion. */
+body.vscode-reduce-motion .codicon-modifier-spin {
+  animation: none;
+}
+
+.rs-mono {
+  font-family: var(--rs-mono);
+  font-size: var(--rs-text-2);
+}
+
+.rs-mono-soft {
+  font-family: var(--rs-mono);
+  font-size: var(--rs-text-3);
+}
+
+.rs-muted {
+  color: var(--rs-muted);
+}
+
+.rs-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-gain {
+  color: var(--rs-gain);
+}
+
+.rs-loss {
+  color: var(--rs-loss);
+}
+
+.rs-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────────────────────── */
+
+.rs-tooltip {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--rs-pop-border);
+  border-radius: 4px;
+  background: var(--rs-pop-bg);
+  color: var(--rs-pop-fg);
+  box-shadow: var(--rs-pop-shadow);
+  font-size: var(--rs-text-2);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.rs-tooltip.is-interactive {
+  pointer-events: auto;
+}
+
+.rs-info {
+  display: grid;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.rs-info-help {
+  color: var(--rs-pop-fg);
+}
+
+.rs-info-facts {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--rs-pop-border);
+  font-size: var(--rs-text-3);
+  color: var(--rs-muted);
+}
+
+.rs-info-fact {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.rs-info-fact dt {
+  margin: 0;
+}
+
+.rs-info-fact dd {
+  margin: 0;
+  color: var(--rs-pop-fg);
+}
+
+.rs-info-fact code {
+  font-size: var(--rs-text-3);
+}
+
+.rs-info-docs {
+  justify-self: start;
+  font-size: var(--rs-text-3);
+  color: var(--rs-link);
+  text-decoration: none;
+}
+
+.rs-info-docs:hover {
+  color: var(--rs-link-active);
+  text-decoration: underline;
+}
+
+/* ── Menu ────────────────────────────────────────────────────────────────────── */
+
+.rs-menu {
+  position: fixed;
+  z-index: 90;
+  top: 0;
+  left: 0;
+  padding: 4px;
+  border: 1px solid var(--rs-menu-border);
+  border-radius: 5px;
+  background: var(--rs-menu-bg);
+  color: var(--rs-menu-fg);
+  box-shadow: var(--rs-pop-shadow);
+}
+
+.rs-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 12px 0 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rs-menu-item.is-active {
+  background: var(--rs-menu-sel-bg);
+  color: var(--rs-menu-sel-fg);
+  border-color: var(--rs-menu-sel-border);
+}
+
+.rs-menu-item.is-active .codicon {
+  color: inherit;
+}
+
+.rs-menu-item:focus-visible {
+  outline: none;
+}
+
+body.vscode-high-contrast .rs-menu-item.is-active {
+  border-style: dashed;
+}
+
+.rs-menu-icon {
+  display: inline-flex;
+  width: 16px;
+}
+
+.rs-menu-item[aria-disabled='true'] {
+  color: var(--rs-disabled);
+}
+
+/* ── Toasts ──────────────────────────────────────────────────────────────────── */
+
+.rs-toasts {
+  position: fixed;
+  z-index: 80;
+  left: var(--rs-pad);
+  right: var(--rs-pad);
+  bottom: var(--rs-pad);
+  display: grid;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.rs-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 4px 6px 8px;
+  border: 1px solid var(--rs-toast-border);
+  border-radius: 4px;
+  background: var(--rs-toast-bg);
+  color: var(--rs-toast-fg);
+  box-shadow: var(--rs-pop-shadow);
+  font-size: var(--rs-text-2);
+  pointer-events: auto;
+}
+
+.rs-toast .rs-link {
+  margin-top: 3px;
+}
+
+.rs-toast-icon {
+  margin-top: 1px;
+}
+
+.rs-toast.is-success .rs-toast-icon {
+  color: var(--rs-success);
+}
+
+.rs-toast.is-warning .rs-toast-icon {
+  color: var(--rs-warning);
+}
+
+.rs-toast.is-error .rs-toast-icon {
+  color: var(--rs-error);
+}
+
+.rs-toast-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.rs-toast-delta {
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text that is focusable only to reveal its tooltip. */
+.rs-tiptext {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  text-align: inherit;
+}
+
+.rs-tiptext:focus-visible {
+  outline-offset: 1px;
+}

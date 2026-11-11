@@ -1,0 +1,637 @@
+/* Primitives from src/webview/ui, drawn to match VS Code's own controls. */
+
+/* ── Buttons ─────────────────────────────────────────────────────────────────── */
+
+.rs-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--rs-form-row);
+  padding: 0 10px;
+  border: 1px solid var(--rs-btn-border);
+  border-radius: var(--rs-radius);
+  line-height: 16px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.rs-button .codicon {
+  color: inherit;
+}
+
+.rs-button-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-button-primary {
+  background: var(--rs-btn-bg);
+  color: var(--rs-btn-fg);
+}
+
+.rs-button-primary:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--rs-btn-hover);
+}
+
+.rs-button-secondary {
+  background: var(--rs-btn2-bg);
+  color: var(--rs-btn2-fg);
+}
+
+.rs-button-secondary:hover:not(:disabled) {
+  background: var(--rs-btn2-hover);
+}
+
+.rs-button:disabled,
+.rs-button[aria-disabled='true'] {
+  opacity: 0.5;
+}
+
+.rs-button:focus-visible {
+  outline-offset: 2px;
+}
+
+body.vscode-high-contrast .rs-button:hover:not(:disabled) {
+  outline: 1px dashed var(--rs-hover-outline);
+  outline-offset: -3px;
+}
+
+.rs-iconbutton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+}
+
+.rs-iconbutton:hover:not(:disabled) {
+  background: var(--rs-hover);
+}
+
+body.vscode-high-contrast .rs-iconbutton:hover:not(:disabled) {
+  border: 1px dashed var(--rs-hover-outline);
+}
+
+.rs-iconbutton.is-active {
+  background: var(--rs-active-bg);
+  border-color: var(--rs-active-border);
+}
+
+.rs-iconbutton.is-active .codicon {
+  color: var(--rs-active-fg);
+}
+
+.rs-iconbutton:disabled .codicon {
+  color: var(--rs-disabled);
+}
+
+.rs-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rs-link);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.rs-link:hover {
+  color: var(--rs-link-active);
+  text-decoration: underline;
+}
+
+.rs-link .codicon {
+  color: inherit;
+  font-size: 14px;
+  vertical-align: -3px;
+  margin-right: 2px;
+}
+
+.rs-link:focus-visible {
+  outline-offset: 1px;
+}
+
+/* ── Checkbox ────────────────────────────────────────────────────────────────── */
+
+.rs-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--rs-row);
+  cursor: pointer;
+  user-select: none;
+}
+
+.rs-check-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rs-check-box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--rs-check-border);
+  border-radius: 3px;
+  background: var(--rs-check-bg);
+}
+
+.rs-check-box .codicon {
+  color: var(--rs-check-fg);
+}
+
+.rs-check-input:focus-visible + .rs-check-box {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: 0;
+}
+
+.rs-check.is-disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.rs-check-label {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ── Switch ──────────────────────────────────────────────────────────────────── */
+
+.rs-switch {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--rs-check-border);
+  border-radius: 8px;
+  background: var(--rs-check-bg);
+}
+
+.rs-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rs-muted);
+}
+
+.rs-switch.is-on {
+  background: var(--rs-btn-bg);
+  border-color: var(--rs-btn-bg);
+}
+
+.rs-switch.is-on .rs-switch-thumb {
+  left: 14px;
+  background: var(--rs-btn-fg);
+}
+
+body.rs-motion .rs-switch-thumb {
+  transition: left 150ms ease-out;
+}
+
+body.vscode-high-contrast .rs-switch.is-on {
+  border-color: var(--vscode-contrastActiveBorder);
+}
+
+/* ── Text fields ─────────────────────────────────────────────────────────────── */
+
+.rs-input,
+.rs-textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--rs-input-border);
+  border-radius: var(--rs-radius);
+  background: var(--rs-input-bg);
+  color: var(--rs-input-fg);
+}
+
+.rs-input {
+  height: var(--rs-form-row);
+}
+
+.rs-input.is-mono,
+.rs-textarea.is-mono {
+  font-family: var(--rs-mono);
+  font-size: var(--rs-text-2);
+}
+
+.rs-input::placeholder,
+.rs-textarea::placeholder {
+  color: var(--rs-placeholder);
+  opacity: 1;
+}
+
+.rs-input:focus,
+.rs-textarea:focus {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: -1px;
+}
+
+.rs-input.is-invalid {
+  border-color: var(--vscode-inputValidation-errorBorder, var(--rs-error));
+}
+
+.rs-textarea {
+  resize: none;
+  overflow-y: auto;
+  line-height: 18px;
+}
+
+.rs-number-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rs-number-row .rs-input {
+  flex: 1;
+}
+
+.rs-number-unit {
+  flex: none;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-unit-select {
+  flex: none;
+  width: 64px;
+}
+
+.rs-field-error {
+  margin-top: 3px;
+  color: var(--rs-error);
+  font-size: var(--rs-text-2);
+}
+
+/* ── Select ──────────────────────────────────────────────────────────────────── */
+
+.rs-select-wrap {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rs-select {
+  width: 100%;
+  min-width: 0;
+  height: var(--rs-form-row);
+  padding: 2px 24px 2px 6px;
+  border: 1px solid var(--rs-select-border);
+  border-radius: var(--rs-radius);
+  background: var(--rs-select-bg);
+  color: var(--rs-select-fg);
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+.rs-select:focus {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: -1px;
+}
+
+.rs-select-chevron {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ── Segmented ───────────────────────────────────────────────────────────────── */
+
+.rs-segmented {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  padding: 1px;
+  gap: 1px;
+  border: 1px solid var(--rs-input-border);
+  border-radius: var(--rs-radius);
+  background: var(--rs-input-bg);
+}
+
+.rs-segment {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  padding: 0 2px;
+  border: 1px solid transparent;
+  border-radius: 1px;
+  background: none;
+  color: var(--rs-fg);
+  font-size: var(--rs-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-segment:hover:not(.is-selected) {
+  background: var(--rs-hover);
+}
+
+.rs-segment.is-selected {
+  background: var(--rs-active-bg);
+  border-color: var(--rs-active-border);
+  color: var(--rs-active-fg);
+}
+
+body.vscode-high-contrast .rs-segment:hover:not(.is-selected) {
+  border: 1px dashed var(--rs-hover-outline);
+}
+
+/* ── Chips ───────────────────────────────────────────────────────────────────── */
+
+.rs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.rs-chip {
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--rs-input-border);
+  border-radius: var(--rs-radius);
+  background: none;
+  color: var(--rs-fg);
+  font-size: var(--rs-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-chip:hover:not(.is-selected) {
+  background: var(--rs-hover);
+}
+
+.rs-chip.is-selected {
+  background: var(--rs-active-bg);
+  border-color: var(--rs-active-border);
+  color: var(--rs-active-fg);
+}
+
+.rs-chips-clear {
+  margin-left: 4px;
+  font-size: var(--rs-text-2);
+}
+
+/* ── Combobox ────────────────────────────────────────────────────────────────── */
+
+.rs-combo {
+  position: relative;
+}
+
+.rs-combo-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+  border: 1px solid var(--rs-menu-border);
+  border-radius: 3px;
+  background: var(--rs-menu-bg);
+  color: var(--rs-menu-fg);
+  box-shadow: var(--rs-pop-shadow);
+}
+
+.rs-combo-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--rs-row);
+  padding: 0 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.rs-combo-option .codicon {
+  flex: none;
+  font-size: 14px;
+}
+
+.rs-combo-option:hover,
+.rs-combo-option.is-active {
+  background: var(--rs-menu-sel-bg);
+  color: var(--rs-menu-sel-fg);
+  border-color: var(--rs-menu-sel-border);
+}
+
+.rs-combo-option:hover .codicon,
+.rs-combo-option.is-active .codicon {
+  color: inherit;
+}
+
+.rs-combo-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  font-family: var(--rs-mono);
+  font-size: var(--rs-text-2);
+}
+
+/* ── Collapsible ─────────────────────────────────────────────────────────────── */
+
+.rs-collapsible-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.rs-collapsible-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--rs-form-row);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.rs-chevron {
+  flex: none;
+}
+
+/* ── Info tip button ─────────────────────────────────────────────────────────── */
+
+.rs-infotip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+}
+
+.rs-infotip .codicon {
+  font-size: 14px;
+  color: var(--rs-muted);
+}
+
+.rs-infotip:hover {
+  background: var(--rs-hover);
+}
+
+.rs-infotip:hover .codicon,
+.rs-infotip[aria-describedby] .codicon {
+  color: var(--rs-fg);
+}
+
+body.vscode-high-contrast .rs-infotip:hover {
+  border: 1px dashed var(--rs-hover-outline);
+}
+
+/* ── Weight strip ────────────────────────────────────────────────────────────── */
+
+.rs-strip {
+  display: flex;
+  align-items: center;
+  height: 14px;
+}
+
+.rs-strip-track {
+  display: flex;
+  width: 100%;
+  height: var(--rs-strip-height);
+  border-radius: 1px;
+  background: var(--rs-track);
+  outline: 1px solid var(--rs-track-border);
+}
+
+.rs-strip-fill {
+  display: flex;
+  gap: 1px;
+  height: 100%;
+  min-width: 0;
+}
+
+.rs-seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 2px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--rs-seg-color);
+  cursor: pointer;
+}
+
+/* A taller hit area than the 6px bar. */
+.rs-seg::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.rs-seg:first-child {
+  border-radius: 1px 0 0 1px;
+}
+
+.rs-strip-fill:has(.rs-seg:hover) .rs-seg:not(:hover),
+.rs-strip-fill:has(.rs-seg:focus-visible) .rs-seg:not(:focus-visible) {
+  opacity: 0.4;
+}
+
+.rs-seg:focus-visible {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: 2px;
+}
+
+.rs-strip-over {
+  position: relative;
+  flex: none;
+  height: 100%;
+  margin-left: 3px;
+  border-radius: 0 1px 1px 0;
+  background: var(--rs-error);
+}
+
+/* The budget line: where the allowance ends and the overflow begins. */
+.rs-strip-over::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: -2px;
+  width: 1px;
+  background: var(--rs-fg);
+}
+
+.rs-strip.is-animated .rs-strip-fill,
+.rs-strip.is-animated .rs-strip-over {
+  transition: width 150ms ease-out;
+}
+
+.rs-strip.is-animated .rs-seg {
+  transition: flex-grow 150ms ease-out;
+}
+
+.rs-strip-tip {
+  display: grid;
+  gap: 4px;
+  min-width: 160px;
+}
+
+.rs-strip-tip-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rs-pop-fg);
+  font-weight: 600;
+}
+
+.rs-strip-tip-name .rs-mono {
+  font-weight: 400;
+}
+
+.rs-strip-tip-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.rs-strip-tip-figures {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-strip-tip-hint {
+  color: var(--rs-muted);
+  font-size: var(--rs-text-3);
+}

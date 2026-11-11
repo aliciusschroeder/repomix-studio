@@ -1,0 +1,22 @@
+{
+  "dark": {
+    "bodyClass": "vscode-dark",
+    "themeKind": "vscode-dark",
+    "themeId": "Dark Modern"
+  },
+  "light": {
+    "bodyClass": "vscode-light",
+    "themeKind": "vscode-light",
+    "themeId": "Light Modern"
+  },
+  "hc-dark": {
+    "bodyClass": "vscode-high-contrast",
+    "themeKind": "vscode-high-contrast",
+    "themeId": "Default High Contrast"
+  },
+  "hc-light": {
+    "bodyClass": "vscode-high-contrast-light vscode-high-contrast",
+    "themeKind": "vscode-high-contrast-light",
+    "themeId": "Default High Contrast Light"
+  }
+}
