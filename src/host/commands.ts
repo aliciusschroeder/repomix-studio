@@ -104,7 +104,7 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable[] {
   };
 
   return [
-    command('repomixStudio.pack', () => studio.pack('file')),
+    command('repomixStudio.pack', () => studio.pack()),
     command('repomixStudio.packToClipboard', () => studio.pack('clipboard', 'builtin')),
     command('repomixStudio.packInTerminal', () => studio.pack('file', 'terminal')),
     command('repomixStudio.cancelPack', () => studio.cancelPack()),

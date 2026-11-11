@@ -461,7 +461,8 @@
       "animations": true,
       "openFileOnClick": false,
       "excludeTarget": "customPatterns",
-      "measure": "auto"
+      "measure": "auto",
+      "packMode": "file"
     }
   },
   "universe": {

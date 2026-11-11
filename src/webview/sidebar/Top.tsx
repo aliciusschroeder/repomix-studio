@@ -218,7 +218,11 @@ export function Actions() {
   const running = s.pack.running;
   const trusted = s.workspace.trusted;
   const ui = store.ui.value;
-  const packTip = useTip(trusted ? undefined : 'Packing is off in Restricted Mode. Trust this folder to pack.');
+  const packTip = useTip(
+    trusted
+      ? PACK_ITEMS.find((item) => item.id === s.prefs.packMode)?.label
+      : 'Packing is off in Restricted Mode. Trust this folder to pack.',
+  );
   return (
     <div class="rs-actions-wrap">
       <div class="rs-actions">
@@ -232,7 +236,7 @@ export function Actions() {
               variant="primary"
               class="rs-split-main"
               aria-disabled={!trusted || undefined}
-              onClick={() => trusted && store.post({ type: 'pack', mode: 'file' })}
+              onClick={() => trusted && store.post({ type: 'pack', mode: s.prefs.packMode })}
               {...packTip}
             >
               Pack

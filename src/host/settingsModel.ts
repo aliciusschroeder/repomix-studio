@@ -22,6 +22,8 @@ export interface StudioSettings {
   budgetWarnAtPercent: number;
   measure: 'auto' | 'onDemand';
   autoMeasureMaxFiles: number;
+  packDefaultMode: 'file' | 'clipboard' | 'both';
+  scopeEditorLocation: 'active' | 'beside';
   packRunner: 'builtin' | 'terminal';
   terminalCommand: string;
   afterPack: 'nothing' | 'open' | 'copy' | 'reveal';
@@ -68,6 +70,13 @@ export const SETTING_SPECS: Record<keyof StudioSettings, Spec> = {
   budgetWarnAtPercent: { key: 'budget.warnAtPercent', kind: 'number', fallback: 80, min: 1, max: 100 },
   measure: { key: 'transforms.measure', kind: 'enum', values: ['auto', 'onDemand'], fallback: 'auto' },
   autoMeasureMaxFiles: { key: 'transforms.autoMeasureMaxFiles', kind: 'number', fallback: 3000, min: 0 },
+  packDefaultMode: { key: 'pack.defaultMode', kind: 'enum', values: ['file', 'clipboard', 'both'], fallback: 'file' },
+  scopeEditorLocation: {
+    key: 'ui.scopeEditorLocation',
+    kind: 'enum',
+    values: ['active', 'beside'],
+    fallback: 'active',
+  },
   packRunner: { key: 'pack.runner', kind: 'enum', values: ['builtin', 'terminal'], fallback: 'builtin' },
   terminalCommand: { key: 'pack.terminalCommand', kind: 'string', fallback: 'npx --yes repomix' },
   afterPack: {
@@ -118,6 +127,7 @@ export const uiPrefsOf = (s: StudioSettings): UiPrefs => ({
   openFileOnClick: s.openFileOnClick,
   excludeTarget: s.excludeTarget,
   measure: s.measure,
+  packMode: s.packDefaultMode,
 });
 
 export const engineOptionsOf = (s: StudioSettings): EngineOptions => ({

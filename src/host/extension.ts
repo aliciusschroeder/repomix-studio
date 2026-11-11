@@ -35,7 +35,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   const log = createLog();
   const settings = new Settings();
   const roots = new Roots(context.workspaceState);
-  const hub = new ViewHub(context.extensionUri, log);
+  const hub = new ViewHub(context.extensionUri, log, () => settings.values.scopeEditorLocation);
   const statusBar = new StatusBar(context.workspaceState);
   const engineScript = vscode.Uri.joinPath(context.extensionUri, 'dist', 'engine.mjs').fsPath;
 

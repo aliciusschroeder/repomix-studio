@@ -15,6 +15,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
+// The id VS Code gives the installed extension: <publisher>.<name> from the manifest.
+const MANIFEST = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const EXTENSION_ID = `${MANIFEST.publisher}.${MANIFEST.name}`.toLowerCase();
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
 const arg = (name, fallback) =>
@@ -93,8 +97,11 @@ const common = [`--extensions-dir=${extensionsDir}`, `--user-data-dir=${userData
 const installLog = execFileSync(cli, ['--install-extension', path.resolve(vsix), ...common], { encoding: 'utf8' });
 console.log(installLog.trim());
 const listed = execFileSync(cli, ['--list-extensions', '--show-versions', ...common], { encoding: 'utf8' }).trim();
-check(/^repomix-studio\.repomix-studio@/m.test(listed), `installed: ${listed.replace(/\n/g, ', ')}`);
-const installedDir = fs.readdirSync(extensionsDir).find((d) => d.startsWith('repomix-studio.repomix-studio-'));
+check(
+  listed.split('\n').some((line) => line.startsWith(`${EXTENSION_ID}@`)),
+  `installed: ${listed.replace(/\n/g, ', ')}`,
+);
+const installedDir = fs.readdirSync(extensionsDir).find((d) => d.startsWith(`${EXTENSION_ID}-`));
 const installedPath = installedDir ? path.join(extensionsDir, installedDir) : '';
 check(fs.existsSync(path.join(installedPath, 'dist', 'engine.mjs')), `extension folder: ${installedPath}`);
 
@@ -136,7 +143,7 @@ try {
 
   const frame = await until(
     async () => {
-      for (const outer of page.frames().filter((f) => f.url().includes('extensionId=repomix-studio.repomix-studio'))) {
+      for (const outer of page.frames().filter((f) => f.url().includes(`extensionId=${EXTENSION_ID}`))) {
         for (const inner of outer.childFrames()) {
           if ((await inner.locator('.rs-total').count()) > 0) return inner;
         }

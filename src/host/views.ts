@@ -67,6 +67,8 @@ export class ViewHub implements vscode.WebviewViewProvider, vscode.WebviewPanelS
   constructor(
     private readonly extensionUri: vscode.Uri,
     private readonly log: Logger,
+    /** `repomixStudio.ui.scopeEditorLocation`, read each time the tab is created. */
+    private readonly editorLocation: () => 'active' | 'beside' = () => 'active',
   ) {}
 
   setSink(sink: ViewSink): void {
@@ -158,7 +160,7 @@ export class ViewHub implements vscode.WebviewViewProvider, vscode.WebviewPanelS
     const panel = vscode.window.createWebviewPanel(
       SCOPE_EDITOR_ID,
       vscode.l10n.t('Scope Editor'),
-      vscode.ViewColumn.Active,
+      this.editorLocation() === 'beside' ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active,
       {
         ...this.webviewOptions(),
         enableFindWidget: true,

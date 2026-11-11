@@ -1064,8 +1064,9 @@ export class Studio implements ViewSink, vscode.Disposable {
 
   // ───────────────────────────── Packing ─────────────────────────────
 
-  pack(mode: PackMode, runner?: 'builtin' | 'terminal'): Promise<void> {
-    return this.deps.pack.pack(mode, runner);
+  /** Packs with the given mode, or with `repomixStudio.pack.defaultMode` when none is given. */
+  pack(mode?: PackMode, runner?: 'builtin' | 'terminal'): Promise<void> {
+    return this.deps.pack.pack(mode ?? this.deps.settings.values.packDefaultMode, runner);
   }
 
   cancelPack(): void {
