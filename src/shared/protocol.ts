@@ -16,6 +16,8 @@ export interface WireUniverse {
 export interface WireSets {
   match: ArrayBuffer; // bitset
   effect: ArrayBuffer; // bitset
+  /** Unread folders the rule could reach into (see RuleSets.frontier). */
+  frontier?: string[];
 }
 
 export interface WireScope {

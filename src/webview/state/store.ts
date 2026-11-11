@@ -96,15 +96,11 @@ function wrap<T>(Ctor: ViewCtor<T>, data: Buf): T {
   return new Ctor(data as ArrayBuffer);
 }
 
-export const wrapSets = (w: WireSets): RuleSets => {
-  // `frontier` is not part of WireSets yet; keep it when a sender includes it (the harness capture does).
-  const frontier = (w as WireSets & { frontier?: unknown }).frontier;
-  return {
-    match: wrap(Uint8Array, w.match),
-    effect: wrap(Uint8Array, w.effect),
-    ...(Array.isArray(frontier) ? { frontier: frontier.filter((f): f is string => typeof f === 'string') } : {}),
-  };
-};
+export const wrapSets = (w: WireSets): RuleSets => ({
+  match: wrap(Uint8Array, w.match),
+  effect: wrap(Uint8Array, w.effect),
+  ...(Array.isArray(w.frontier) ? { frontier: w.frontier.filter((f) => typeof f === 'string') } : {}),
+});
 
 export const wrapUniverse = (w: WireUniverse): UniverseData => ({
   rev: w.rev,

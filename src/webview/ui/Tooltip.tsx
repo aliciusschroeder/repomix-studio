@@ -190,13 +190,22 @@ export function TooltipLayer() {
       closeTip();
     };
     const onScroll = () => closeTip();
+    // A webview is an iframe: when the pointer or the focus leaves it for the rest of VS Code, the anchor does
+    // not always get its own leave event, so a hover tip would stay open. Pinned tips stay until dismissed.
+    const onLeaveView = () => {
+      if (!state.pinned) closeTip();
+    };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointerDown, true);
+    document.documentElement.addEventListener('pointerleave', onLeaveView);
+    window.addEventListener('blur', onLeaveView);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onScroll);
     return () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointerDown, true);
+      document.documentElement.removeEventListener('pointerleave', onLeaveView);
+      window.removeEventListener('blur', onLeaveView);
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onScroll);
     };
