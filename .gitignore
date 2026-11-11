@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-harness*/
+out/
+.vscode-test/
+*.vsix
+test/ui/shots/
+test/ui/shots-vscode/
+coverage/
+.DS_Store

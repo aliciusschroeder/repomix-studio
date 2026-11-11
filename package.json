@@ -1,0 +1,513 @@
+{
+  "name": "repomix-studio",
+  "displayName": "Repomix Studio",
+  "description": "%extension.description%",
+  "version": "0.1.0",
+  "publisher": "repomix-studio",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.105.0",
+    "node": ">=22"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning",
+    "Visualization"
+  ],
+  "keywords": [
+    "repomix",
+    "llm",
+    "context",
+    "tokens",
+    "prompt",
+    "ai",
+    "pack",
+    "glob",
+    "gitignore",
+    "codebase"
+  ],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1f2430",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "qna": false,
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:repomixStudio.scopeEditor",
+    "workspaceContains:repomix.config.json",
+    "workspaceContains:repomix.config.jsonc",
+    "workspaceContains:repomix.config.json5",
+    "workspaceContains:repomix.config.ts",
+    "workspaceContains:repomix.config.mts",
+    "workspaceContains:repomix.config.cts",
+    "workspaceContains:repomix.config.js",
+    "workspaceContains:repomix.config.mjs",
+    "workspaceContains:repomix.config.cjs"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.untrusted%",
+      "restrictedConfigurations": [
+        "repomixStudio.pack.runner",
+        "repomixStudio.pack.terminalCommand",
+        "repomixStudio.pack.enableFileProcessors"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.virtual%"
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "repomixStudio",
+          "title": "Repomix Studio",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "repomixStudio": [
+        {
+          "type": "webview",
+          "id": "repomixStudio.panel",
+          "name": "%view.panel.name%",
+          "icon": "media/activity.svg",
+          "contextualTitle": "Repomix Studio"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "repomixStudio.pack", "title": "%cmd.pack%", "category": "Repomix Studio", "icon": "$(play)" },
+      { "command": "repomixStudio.packToClipboard", "title": "%cmd.packToClipboard%", "category": "Repomix Studio", "icon": "$(clippy)" },
+      { "command": "repomixStudio.packInTerminal", "title": "%cmd.packInTerminal%", "category": "Repomix Studio", "icon": "$(terminal)" },
+      { "command": "repomixStudio.cancelPack", "title": "%cmd.cancelPack%", "category": "Repomix Studio", "icon": "$(debug-stop)" },
+      { "command": "repomixStudio.openScopeEditor", "title": "%cmd.openScopeEditor%", "category": "Repomix Studio", "icon": "$(list-tree)" },
+      { "command": "repomixStudio.openConfigFile", "title": "%cmd.openConfigFile%", "category": "Repomix Studio", "icon": "$(go-to-file)" },
+      { "command": "repomixStudio.createConfigFile", "title": "%cmd.createConfigFile%", "category": "Repomix Studio", "icon": "$(new-file)" },
+      { "command": "repomixStudio.selectRoot", "title": "%cmd.selectRoot%", "category": "Repomix Studio", "icon": "$(root-folder)" },
+      { "command": "repomixStudio.refresh", "title": "%cmd.refresh%", "category": "Repomix Studio", "icon": "$(refresh)" },
+      { "command": "repomixStudio.setTokenBudget", "title": "%cmd.setTokenBudget%", "category": "Repomix Studio", "icon": "$(dashboard)" },
+      { "command": "repomixStudio.openOutput", "title": "%cmd.openOutput%", "category": "Repomix Studio", "icon": "$(output)" },
+      { "command": "repomixStudio.copyOutput", "title": "%cmd.copyOutput%", "category": "Repomix Studio", "icon": "$(copy)" },
+      { "command": "repomixStudio.undo", "title": "%cmd.undo%", "category": "Repomix Studio", "icon": "$(discard)" },
+      { "command": "repomixStudio.redo", "title": "%cmd.redo%", "category": "Repomix Studio", "icon": "$(redo)" },
+      { "command": "repomixStudio.includePath", "title": "%cmd.includePath%", "category": "Repomix Studio", "icon": "$(add)" },
+      { "command": "repomixStudio.excludePath", "title": "%cmd.excludePath%", "category": "Repomix Studio", "icon": "$(remove)" },
+      { "command": "repomixStudio.revealInScope", "title": "%cmd.revealInScope%", "category": "Repomix Studio", "icon": "$(target)" },
+      { "command": "repomixStudio.useFolderAsRoot", "title": "%cmd.useFolderAsRoot%", "category": "Repomix Studio", "icon": "$(root-folder)" },
+      { "command": "repomixStudio.openSettings", "title": "%cmd.openSettings%", "category": "Repomix Studio", "icon": "$(settings-gear)" },
+      { "command": "repomixStudio.showLog", "title": "%cmd.showLog%", "category": "Repomix Studio", "icon": "$(output)" },
+      { "command": "repomixStudio.restartEngine", "title": "%cmd.restartEngine%", "category": "Repomix Studio", "icon": "$(debug-restart)" },
+      { "command": "repomixStudio.ctx.open", "title": "%ctx.open%" },
+      { "command": "repomixStudio.ctx.openToSide", "title": "%ctx.openToSide%" },
+      { "command": "repomixStudio.ctx.revealInExplorer", "title": "%ctx.revealInExplorer%" },
+      { "command": "repomixStudio.ctx.copyPath", "title": "%ctx.copyPath%" },
+      { "command": "repomixStudio.ctx.exclude", "title": "%ctx.exclude%" },
+      { "command": "repomixStudio.ctx.include", "title": "%ctx.include%" },
+      { "command": "repomixStudio.ctx.explain", "title": "%ctx.explain%" },
+      { "command": "repomixStudio.ctx.ignoreExtension", "title": "%ctx.ignoreExtension%" },
+      { "command": "repomixStudio.ctx.ignoreNameAnywhere", "title": "%ctx.ignoreNameAnywhere%" },
+      { "command": "repomixStudio.ctx.levelFull", "title": "%ctx.levelFull%" },
+      { "command": "repomixStudio.ctx.levelCompress", "title": "%ctx.levelCompress%" },
+      { "command": "repomixStudio.ctx.levelTreeOnly", "title": "%ctx.levelTreeOnly%" },
+      { "command": "repomixStudio.ctx.diff", "title": "%ctx.diff%" },
+      { "command": "repomixStudio.ctx.focusRule", "title": "%ctx.focusRule%" },
+      { "command": "repomixStudio.ctx.copyPattern", "title": "%ctx.copyPattern%" },
+      { "command": "repomixStudio.ctx.removeRule", "title": "%ctx.removeRule%" },
+      { "command": "repomixStudio.ctx.moveRuleToRepomixignore", "title": "%ctx.moveRuleToRepomixignore%" }
+    ],
+    "submenus": [
+      { "id": "repomixStudio.explorer", "label": "Repomix Studio" },
+      { "id": "repomixStudio.level", "label": "%submenu.level%" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "repomixStudio.pack", "when": "view == repomixStudio.panel && !repomixStudio.packing", "group": "navigation@1" },
+        { "command": "repomixStudio.cancelPack", "when": "view == repomixStudio.panel && repomixStudio.packing", "group": "navigation@1" },
+        { "command": "repomixStudio.openScopeEditor", "when": "view == repomixStudio.panel", "group": "navigation@2" },
+        { "command": "repomixStudio.refresh", "when": "view == repomixStudio.panel", "group": "navigation@3" },
+        { "command": "repomixStudio.packToClipboard", "when": "view == repomixStudio.panel", "group": "1_pack@1" },
+        { "command": "repomixStudio.packInTerminal", "when": "view == repomixStudio.panel && isWorkspaceTrusted", "group": "1_pack@2" },
+        { "command": "repomixStudio.openOutput", "when": "view == repomixStudio.panel && repomixStudio.hasOutput", "group": "1_pack@3" },
+        { "command": "repomixStudio.openConfigFile", "when": "view == repomixStudio.panel && repomixStudio.hasConfigFile", "group": "2_config@1" },
+        { "command": "repomixStudio.createConfigFile", "when": "view == repomixStudio.panel && !repomixStudio.hasConfigFile", "group": "2_config@1" },
+        { "command": "repomixStudio.selectRoot", "when": "view == repomixStudio.panel", "group": "2_config@2" },
+        { "command": "repomixStudio.setTokenBudget", "when": "view == repomixStudio.panel", "group": "2_config@3" },
+        { "command": "repomixStudio.openSettings", "when": "view == repomixStudio.panel", "group": "9_misc@1" },
+        { "command": "repomixStudio.showLog", "when": "view == repomixStudio.panel", "group": "9_misc@2" }
+      ],
+      "editor/title": [
+        { "command": "repomixStudio.pack", "when": "activeWebviewPanelId == 'repomixStudio.scopeEditor' && !repomixStudio.packing", "group": "navigation@1" },
+        { "command": "repomixStudio.cancelPack", "when": "activeWebviewPanelId == 'repomixStudio.scopeEditor' && repomixStudio.packing", "group": "navigation@1" },
+        { "command": "repomixStudio.refresh", "when": "activeWebviewPanelId == 'repomixStudio.scopeEditor'", "group": "navigation@2" },
+        { "command": "repomixStudio.openConfigFile", "when": "activeWebviewPanelId == 'repomixStudio.scopeEditor' && repomixStudio.hasConfigFile", "group": "navigation@3" }
+      ],
+      "explorer/context": [
+        { "submenu": "repomixStudio.explorer", "when": "resourceScheme == file && repomixStudio.active", "group": "7_modification@9" }
+      ],
+      "repomixStudio.explorer": [
+        { "command": "repomixStudio.includePath", "group": "1_scope@1" },
+        { "command": "repomixStudio.excludePath", "group": "1_scope@2" },
+        { "command": "repomixStudio.revealInScope", "group": "2_nav@1" },
+        { "command": "repomixStudio.useFolderAsRoot", "when": "explorerResourceIsFolder", "group": "3_root@1" }
+      ],
+      "webview/context": [
+        { "command": "repomixStudio.ctx.open", "when": "webviewSection == 'rsFile'", "group": "1_open@1" },
+        { "command": "repomixStudio.ctx.openToSide", "when": "webviewSection == 'rsFile'", "group": "1_open@2" },
+        { "command": "repomixStudio.ctx.revealInExplorer", "when": "webviewSection == 'rsFile' || webviewSection == 'rsDir'", "group": "1_open@3" },
+        { "command": "repomixStudio.ctx.exclude", "when": "(webviewSection == 'rsFile' || webviewSection == 'rsDir') && rsIncluded", "group": "2_scope@1" },
+        { "command": "repomixStudio.ctx.include", "when": "(webviewSection == 'rsFile' || webviewSection == 'rsDir') && !rsIncluded", "group": "2_scope@1" },
+        { "command": "repomixStudio.ctx.explain", "when": "webviewSection == 'rsFile' || webviewSection == 'rsDir'", "group": "2_scope@2" },
+        { "command": "repomixStudio.ctx.ignoreExtension", "when": "webviewSection == 'rsFile' && rsHasExt", "group": "2_scope@3" },
+        { "command": "repomixStudio.ctx.ignoreNameAnywhere", "when": "webviewSection == 'rsFile' || webviewSection == 'rsDir'", "group": "2_scope@4" },
+        { "submenu": "repomixStudio.level", "when": "webviewSection == 'rsFile' || webviewSection == 'rsDir'", "group": "3_level@1" },
+        { "command": "repomixStudio.ctx.diff", "when": "webviewSection == 'rsFile'", "group": "3_level@2" },
+        { "command": "repomixStudio.ctx.copyPath", "when": "webviewSection == 'rsFile' || webviewSection == 'rsDir'", "group": "9_copy@1" },
+        { "command": "repomixStudio.ctx.focusRule", "when": "webviewSection == 'rsRule'", "group": "1_rule@1" },
+        { "command": "repomixStudio.ctx.copyPattern", "when": "webviewSection == 'rsRule'", "group": "1_rule@2" },
+        { "command": "repomixStudio.ctx.moveRuleToRepomixignore", "when": "webviewSection == 'rsRule' && rsRuleList == 'ignore'", "group": "2_rule@1" },
+        { "command": "repomixStudio.ctx.removeRule", "when": "webviewSection == 'rsRule'", "group": "3_rule@1" }
+      ],
+      "repomixStudio.level": [
+        { "command": "repomixStudio.ctx.levelFull", "group": "1@1" },
+        { "command": "repomixStudio.ctx.levelCompress", "group": "1@2" },
+        { "command": "repomixStudio.ctx.levelTreeOnly", "group": "1@3" }
+      ],
+      "commandPalette": [
+        { "command": "repomixStudio.cancelPack", "when": "repomixStudio.packing" },
+        { "command": "repomixStudio.packInTerminal", "when": "isWorkspaceTrusted" },
+        { "command": "repomixStudio.openOutput", "when": "repomixStudio.hasOutput" },
+        { "command": "repomixStudio.copyOutput", "when": "repomixStudio.hasOutput" },
+        { "command": "repomixStudio.useFolderAsRoot", "when": "false" },
+        { "command": "repomixStudio.ctx.open", "when": "false" },
+        { "command": "repomixStudio.ctx.openToSide", "when": "false" },
+        { "command": "repomixStudio.ctx.revealInExplorer", "when": "false" },
+        { "command": "repomixStudio.ctx.copyPath", "when": "false" },
+        { "command": "repomixStudio.ctx.exclude", "when": "false" },
+        { "command": "repomixStudio.ctx.include", "when": "false" },
+        { "command": "repomixStudio.ctx.explain", "when": "false" },
+        { "command": "repomixStudio.ctx.ignoreExtension", "when": "false" },
+        { "command": "repomixStudio.ctx.ignoreNameAnywhere", "when": "false" },
+        { "command": "repomixStudio.ctx.levelFull", "when": "false" },
+        { "command": "repomixStudio.ctx.levelCompress", "when": "false" },
+        { "command": "repomixStudio.ctx.levelTreeOnly", "when": "false" },
+        { "command": "repomixStudio.ctx.diff", "when": "false" },
+        { "command": "repomixStudio.ctx.focusRule", "when": "false" },
+        { "command": "repomixStudio.ctx.copyPattern", "when": "false" },
+        { "command": "repomixStudio.ctx.removeRule", "when": "false" },
+        { "command": "repomixStudio.ctx.moveRuleToRepomixignore", "when": "false" }
+      ]
+    },
+    "configuration": [
+      {
+        "title": "%cfg.cat.config%",
+        "order": 1,
+        "properties": {
+          "repomixStudio.config.writeMode": {
+            "type": "string",
+            "enum": ["auto", "manual"],
+            "enumItemLabels": ["%cfg.config.writeMode.auto.label%", "%cfg.config.writeMode.manual.label%"],
+            "enumDescriptions": ["%cfg.config.writeMode.auto%", "%cfg.config.writeMode.manual%"],
+            "default": "auto",
+            "order": 1,
+            "markdownDescription": "%cfg.config.writeMode%"
+          },
+          "repomixStudio.config.createFile": {
+            "type": "string",
+            "enum": ["ask", "always", "never"],
+            "enumDescriptions": ["%cfg.config.createFile.ask%", "%cfg.config.createFile.always%", "%cfg.config.createFile.never%"],
+            "default": "ask",
+            "order": 2,
+            "markdownDescription": "%cfg.config.createFile%"
+          },
+          "repomixStudio.config.newFileName": {
+            "type": "string",
+            "enum": ["repomix.config.json", "repomix.config.jsonc"],
+            "default": "repomix.config.json",
+            "order": 3,
+            "markdownDescription": "%cfg.config.newFileName%"
+          },
+          "repomixStudio.config.addSchemaReference": {
+            "type": "boolean",
+            "default": true,
+            "order": 4,
+            "markdownDescription": "%cfg.config.addSchemaReference%"
+          },
+          "repomixStudio.config.keepDefaultValues": {
+            "type": "boolean",
+            "default": false,
+            "order": 5,
+            "markdownDescription": "%cfg.config.keepDefaultValues%"
+          }
+        }
+      },
+      {
+        "title": "%cfg.cat.scope%",
+        "order": 2,
+        "properties": {
+          "repomixStudio.scope.excludeTarget": {
+            "type": "string",
+            "enum": ["customPatterns", "repomixignore"],
+            "enumItemLabels": ["%cfg.scope.excludeTarget.customPatterns.label%", "%cfg.scope.excludeTarget.repomixignore.label%"],
+            "enumDescriptions": ["%cfg.scope.excludeTarget.customPatterns%", "%cfg.scope.excludeTarget.repomixignore%"],
+            "default": "customPatterns",
+            "order": 1,
+            "markdownDescription": "%cfg.scope.excludeTarget%"
+          },
+          "repomixStudio.scope.rememberDisabledPatterns": {
+            "type": "boolean",
+            "default": true,
+            "order": 2,
+            "markdownDescription": "%cfg.scope.rememberDisabledPatterns%"
+          },
+          "repomixStudio.scope.verifyWithRepomix": {
+            "type": "boolean",
+            "default": true,
+            "order": 3,
+            "markdownDescription": "%cfg.scope.verifyWithRepomix%"
+          },
+          "repomixStudio.scope.openFileOnClick": {
+            "type": "boolean",
+            "default": false,
+            "order": 4,
+            "markdownDescription": "%cfg.scope.openFileOnClick%"
+          },
+          "repomixStudio.scan.watchFiles": {
+            "type": "boolean",
+            "default": true,
+            "order": 5,
+            "markdownDescription": "%cfg.scan.watchFiles%"
+          },
+          "repomixStudio.scan.onStartup": {
+            "type": "boolean",
+            "default": false,
+            "order": 6,
+            "markdownDescription": "%cfg.scan.onStartup%"
+          },
+          "repomixStudio.scan.maxFiles": {
+            "type": "number",
+            "default": 50000,
+            "minimum": 1000,
+            "order": 7,
+            "markdownDescription": "%cfg.scan.maxFiles%"
+          }
+        }
+      },
+      {
+        "title": "%cfg.cat.tokens%",
+        "order": 3,
+        "properties": {
+          "repomixStudio.tokens.excludedFiles": {
+            "type": "string",
+            "enum": ["exact", "estimate"],
+            "enumDescriptions": ["%cfg.tokens.excludedFiles.exact%", "%cfg.tokens.excludedFiles.estimate%"],
+            "default": "exact",
+            "order": 1,
+            "markdownDescription": "%cfg.tokens.excludedFiles%"
+          },
+          "repomixStudio.tokens.numberFormat": {
+            "type": "string",
+            "enum": ["compact", "full"],
+            "enumDescriptions": ["%cfg.tokens.numberFormat.compact%", "%cfg.tokens.numberFormat.full%"],
+            "default": "compact",
+            "order": 2,
+            "markdownDescription": "%cfg.tokens.numberFormat%"
+          },
+          "repomixStudio.budget.fallbackLimit": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "order": 3,
+            "markdownDescription": "%cfg.budget.fallbackLimit%"
+          },
+          "repomixStudio.budget.warnAtPercent": {
+            "type": "number",
+            "default": 80,
+            "minimum": 1,
+            "maximum": 100,
+            "order": 4,
+            "markdownDescription": "%cfg.budget.warnAtPercent%"
+          },
+          "repomixStudio.transforms.measure": {
+            "type": "string",
+            "enum": ["auto", "onDemand"],
+            "enumDescriptions": ["%cfg.transforms.measure.auto%", "%cfg.transforms.measure.onDemand%"],
+            "default": "auto",
+            "order": 5,
+            "markdownDescription": "%cfg.transforms.measure%"
+          },
+          "repomixStudio.transforms.autoMeasureMaxFiles": {
+            "type": "number",
+            "default": 3000,
+            "minimum": 0,
+            "order": 6,
+            "markdownDescription": "%cfg.transforms.autoMeasureMaxFiles%"
+          }
+        }
+      },
+      {
+        "title": "%cfg.cat.pack%",
+        "order": 4,
+        "properties": {
+          "repomixStudio.pack.runner": {
+            "type": "string",
+            "enum": ["builtin", "terminal"],
+            "enumItemLabels": ["%cfg.pack.runner.builtin.label%", "%cfg.pack.runner.terminal.label%"],
+            "enumDescriptions": ["%cfg.pack.runner.builtin%", "%cfg.pack.runner.terminal%"],
+            "default": "builtin",
+            "order": 1,
+            "markdownDescription": "%cfg.pack.runner%"
+          },
+          "repomixStudio.pack.terminalCommand": {
+            "type": "string",
+            "default": "npx --yes repomix",
+            "order": 2,
+            "markdownDescription": "%cfg.pack.terminalCommand%"
+          },
+          "repomixStudio.pack.afterPack": {
+            "type": "string",
+            "enum": ["nothing", "open", "copy", "reveal"],
+            "enumDescriptions": ["%cfg.pack.afterPack.nothing%", "%cfg.pack.afterPack.open%", "%cfg.pack.afterPack.copy%", "%cfg.pack.afterPack.reveal%"],
+            "default": "nothing",
+            "order": 3,
+            "markdownDescription": "%cfg.pack.afterPack%"
+          },
+          "repomixStudio.pack.notification": {
+            "type": "string",
+            "enum": ["whenHidden", "always", "never"],
+            "enumDescriptions": ["%cfg.pack.notification.whenHidden%", "%cfg.pack.notification.always%", "%cfg.pack.notification.never%"],
+            "default": "whenHidden",
+            "order": 4,
+            "markdownDescription": "%cfg.pack.notification%"
+          },
+          "repomixStudio.pack.enableFileProcessors": {
+            "type": "boolean",
+            "default": false,
+            "order": 5,
+            "markdownDescription": "%cfg.pack.enableFileProcessors%"
+          }
+        }
+      },
+      {
+        "title": "%cfg.cat.ui%",
+        "order": 5,
+        "properties": {
+          "repomixStudio.ui.showAdvancedSettings": {
+            "type": "boolean",
+            "default": false,
+            "order": 1,
+            "markdownDescription": "%cfg.ui.showAdvancedSettings%"
+          },
+          "repomixStudio.ui.animations": {
+            "type": "boolean",
+            "default": true,
+            "order": 2,
+            "markdownDescription": "%cfg.ui.animations%"
+          },
+          "repomixStudio.statusBar.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 3,
+            "markdownDescription": "%cfg.statusBar.enabled%"
+          }
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "files.associations": {
+        "repomix.config.json": "jsonc"
+      }
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": ["repomix.config.json", "repomix.config.jsonc"],
+        "url": "./schemas/repomix-config.schema.json"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "repomixStudio.gettingStarted",
+        "title": "%walk.title%",
+        "description": "%walk.description%",
+        "steps": [
+          {
+            "id": "open",
+            "title": "%walk.open.title%",
+            "description": "%walk.open.description%",
+            "media": { "markdown": "media/walkthrough/open.md" },
+            "completionEvents": ["onView:repomixStudio.panel"]
+          },
+          {
+            "id": "scope",
+            "title": "%walk.scope.title%",
+            "description": "%walk.scope.description%",
+            "media": { "markdown": "media/walkthrough/scope.md" },
+            "completionEvents": ["onCommand:repomixStudio.openScopeEditor"]
+          },
+          {
+            "id": "transforms",
+            "title": "%walk.transforms.title%",
+            "description": "%walk.transforms.description%",
+            "media": { "markdown": "media/walkthrough/transforms.md" }
+          },
+          {
+            "id": "pack",
+            "title": "%walk.pack.title%",
+            "description": "%walk.pack.description%",
+            "media": { "markdown": "media/walkthrough/pack.md" },
+            "completionEvents": ["onCommand:repomixStudio.pack", "onCommand:repomixStudio.packToClipboard"]
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "harness": "node esbuild.mjs --harness",
+    "typecheck": "tsc -p src/host --noEmit && tsc -p src/engine --noEmit && tsc -p src/webview --noEmit && tsc -p test --noEmit",
+    "lint": "biome check src test scripts",
+    "format": "biome check --write src test scripts",
+    "test": "vitest run",
+    "test:integration": "vscode-test",
+    "schema": "node scripts/gen-schema.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "vscode:prepublish": "npm run schema && npm run build:prod",
+    "readme": "node scripts/gen-readme-settings.mjs",
+    "package": "vsce package --allow-missing-repository --no-rewrite-relative-links",
+    "verify:vsix": "node scripts/verify-vsix.mjs"
+  },
+  "dependencies": {
+    "repomix": "1.19.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.6",
+    "@preact/signals": "2.11.4",
+    "@types/node": "^22.18.0",
+    "@types/vscode": "1.105.0",
+    "@types/vscode-webview": "1.57.5",
+    "@vscode/codicons": "0.0.46-24",
+    "@vscode/test-cli": "0.0.15",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.0",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "json5": "2.2.3",
+    "jsonc-parser": "3.3.1",
+    "playwright-core": "1.65.0",
+    "preact": "11.2.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
