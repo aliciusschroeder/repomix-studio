@@ -16,7 +16,11 @@ export function bytesOf(view: ArrayBufferView): ArrayBuffer {
   return copy;
 }
 
-const wireSets = (sets: RuleSets): WireSets => ({ match: bytesOf(sets.match), effect: bytesOf(sets.effect) });
+const wireSets = (sets: RuleSets): WireSets => ({
+  match: bytesOf(sets.match),
+  effect: bytesOf(sets.effect),
+  ...(sets.frontier?.length ? { frontier: sets.frontier } : {}),
+});
 
 export const toWireUniverse = (data: UniverseData): WireUniverse => ({
   rev: data.rev,

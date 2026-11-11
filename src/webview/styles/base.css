@@ -258,6 +258,12 @@ body.vscode-high-contrast .rs-menu-item.is-active {
   pointer-events: none;
 }
 
+/* In the tab, toasts keep to the bottom left: VS Code's own notifications own the bottom right corner. */
+body[data-view='editor'] .rs-toasts {
+  right: auto;
+  width: min(440px, calc(100vw - 2 * var(--rs-pad)));
+}
+
 .rs-toast {
   display: flex;
   align-items: flex-start;
