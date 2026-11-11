@@ -1,0 +1,886 @@
+/* Insights column (tabs, lists, suggestions, processing) and the treemap. */
+
+/* Local tokens: the few theme colours this surface needs beyond tokens.css. */
+.rs-insights,
+.rs-map {
+  --rs-ins-tab-active: var(--vscode-panelTitle-activeBorder, var(--rs-focus));
+  --rs-ins-type: var(--vscode-charts-foreground, var(--rs-muted));
+  --rs-ins-gap: 6px;
+  --rs-ins-num-w: 44px;
+  --rs-ins-share-w: 32px;
+  --rs-ins-bar-w: 48px;
+}
+
+/* ── Column and tabs ─────────────────────────────────────────────────────────── */
+
+.rs-insights {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.rs-ins-tabs {
+  display: flex;
+  flex: none;
+  gap: 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 calc(var(--rs-pad) - 5px);
+  border-bottom: 1px solid var(--rs-hairline);
+  overflow: hidden;
+}
+
+.rs-ins-tab {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 5px;
+  border: 0;
+  background: none;
+  color: var(--rs-muted);
+  white-space: nowrap;
+}
+
+.rs-ins-tab:hover {
+  color: var(--rs-fg);
+}
+
+.rs-ins-tab.is-selected {
+  color: var(--rs-fg);
+}
+
+.rs-ins-tab.is-selected::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 0;
+  height: 1px;
+  background: var(--rs-ins-tab-active);
+}
+
+.rs-ins-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rs-modified);
+}
+
+.rs-ins-dot.is-warning {
+  background: var(--rs-warning);
+}
+
+.rs-ins-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 0 16px;
+  overflow: auto;
+}
+
+.rs-ins-panel:focus-visible {
+  outline-offset: -1px;
+}
+
+/* ── Shared pieces ───────────────────────────────────────────────────────────── */
+
+.rs-ins-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-height: 28px;
+  padding: 0 var(--rs-pad) 4px;
+}
+
+.rs-ins-toolbar .rs-segmented {
+  width: 132px;
+}
+
+.rs-ins-caption {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-ins-group {
+  padding-top: 6px;
+}
+
+.rs-ins-group + .rs-ins-group {
+  margin-top: 8px;
+  border-top: 1px solid var(--rs-hairline);
+  padding-top: 10px;
+}
+
+.rs-ins-group-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 var(--rs-pad) 4px;
+}
+
+.rs-ins-group-title h3 {
+  margin: 0;
+  font-size: var(--rs-text);
+  font-weight: 600;
+  color: var(--rs-strong);
+}
+
+.rs-ins-count {
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-ins-text {
+  padding: 0 var(--rs-pad) 4px;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-text.is-warning::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--rs-warning);
+  vertical-align: 1px;
+}
+
+.rs-ins-note {
+  padding: 6px var(--rs-pad) 0;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-3);
+}
+
+.rs-ins-note.is-footer {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rs-hairline);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  padding: 2px 0 0;
+  color: var(--rs-error);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-more {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px var(--rs-pad) 0;
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-empty {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px var(--rs-pad);
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-empty .codicon {
+  flex: none;
+  font-size: 14px;
+  color: var(--rs-muted);
+}
+
+.rs-ins-small {
+  height: 22px;
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-tip {
+  display: grid;
+  gap: 2px;
+}
+
+.rs-ins-tip-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  color: var(--rs-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-ins-tip-list {
+  display: grid;
+  gap: 1px;
+  padding-top: 4px;
+}
+
+/* ── Row lists ───────────────────────────────────────────────────────────────── */
+
+.rs-ins-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-ins-row {
+  position: relative;
+  height: var(--rs-row);
+  padding: 0 var(--rs-pad);
+  cursor: default;
+}
+
+.rs-ins-list.is-tall .rs-ins-row {
+  height: auto;
+  min-height: var(--rs-row);
+  padding-top: 2px;
+  padding-bottom: 3px;
+}
+
+.rs-ins-row:hover,
+.rs-ins-row:focus-within {
+  background: var(--rs-row-hover);
+}
+
+body.vscode-high-contrast .rs-ins-row:hover {
+  outline: 1px dashed var(--rs-hover-outline);
+  outline-offset: -1px;
+}
+
+.rs-ins-row:focus-visible {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: -1px;
+}
+
+.rs-ins-cells,
+.rs-ins-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rs-ins-num-w) var(--rs-ins-share-w) minmax(var(--rs-ins-bar-w), 0.3fr);
+  column-gap: var(--rs-ins-gap);
+  align-items: center;
+  height: 100%;
+}
+
+.rs-ins-head {
+  height: 20px;
+  padding: 0 var(--rs-pad);
+  color: var(--rs-muted);
+  font-size: var(--rs-text-3);
+}
+
+.rs-ins-head .rs-ins-num,
+.rs-ins-head .rs-ins-share {
+  font-size: var(--rs-text-3);
+}
+
+.rs-ins-cells.is-change {
+  grid-template-columns: minmax(0, 1fr) 56px;
+  cursor: pointer;
+}
+
+.rs-ins-cells.is-plain {
+  grid-template-columns: minmax(0, 1fr);
+  cursor: pointer;
+}
+
+.rs-ins-cells.is-tall {
+  display: block;
+}
+
+.rs-ins-cells.is-tall .rs-ins-main {
+  height: 18px;
+}
+
+.rs-ins-sub {
+  display: block;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-cells.is-affected,
+.rs-ins-head.is-affected {
+  grid-template-columns: minmax(0, 1fr) 38px 38px 44px 32px;
+  cursor: pointer;
+}
+
+.rs-ins-main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.rs-ins-path {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rs-ins-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-ins-folder {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-folder-plain {
+  flex: none;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-pattern {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-ins-num,
+.rs-ins-share {
+  text-align: right;
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rs-ins-share {
+  color: var(--rs-muted);
+}
+
+.rs-ins-bar {
+  display: block;
+  height: 4px;
+  min-width: 0;
+}
+
+.rs-ins-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 1px;
+  border-radius: 1px;
+}
+
+body.rs-motion .rs-ins-bar-fill {
+  transition: width 150ms ease-out;
+}
+
+body.vscode-high-contrast .rs-ins-bar-fill {
+  outline: 1px solid var(--vscode-contrastBorder);
+  outline-offset: -1px;
+}
+
+/* Row actions take the place of the share and the bar while the row is hovered or active. */
+.rs-ins-actions {
+  position: absolute;
+  top: 0;
+  right: calc(var(--rs-pad) - 2px);
+  bottom: 0;
+  display: none;
+  align-items: center;
+  gap: 0;
+}
+
+.rs-ins-row:hover .rs-ins-actions,
+.rs-ins-row:focus-within .rs-ins-actions {
+  display: flex;
+}
+
+.rs-ins-row:hover:has(.rs-ins-actions) :is(.rs-ins-share, .rs-ins-bar),
+.rs-ins-row:focus-within:has(.rs-ins-actions) :is(.rs-ins-share, .rs-ins-bar) {
+  visibility: hidden;
+}
+
+.rs-ins-cells.is-type .rs-ins-files {
+  margin-left: auto;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-ins-head .rs-ins-files {
+  margin-left: auto;
+}
+
+.rs-ins-row:hover .rs-ins-cells.is-type :is(.rs-ins-num, .rs-ins-files),
+.rs-ins-row:focus-within .rs-ins-cells.is-type :is(.rs-ins-num, .rs-ins-files) {
+  visibility: hidden;
+}
+
+.rs-ins-ext {
+  font-family: var(--rs-mono);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-ext.is-none {
+  font-family: var(--rs-font);
+  color: var(--rs-muted);
+}
+
+.rs-ins-ignore {
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-ignore code {
+  font-size: var(--rs-text-2);
+}
+
+/* ── Suggestions ─────────────────────────────────────────────────────────────── */
+
+.rs-ins-suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-ins-suggestion {
+  padding: 3px var(--rs-pad) 5px;
+}
+
+.rs-ins-suggestion + .rs-ins-suggestion {
+  border-top: 1px solid var(--rs-hairline);
+}
+
+.rs-ins-suggestion-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: var(--rs-row);
+}
+
+.rs-ins-suggestion-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-ins-saves {
+  flex: 1 0 auto;
+  text-align: right;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  white-space: nowrap;
+}
+
+.rs-ins-saves .rs-num {
+  color: var(--rs-fg);
+}
+
+.rs-ins-dismiss {
+  margin-right: -4px;
+}
+
+.rs-ins-dismiss .codicon {
+  font-size: 14px;
+}
+
+.rs-ins-suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-suggestion-actions .rs-muted {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Processing ──────────────────────────────────────────────────────────────── */
+
+.rs-ins-transform {
+  padding: 6px var(--rs-pad) 8px;
+}
+
+.rs-ins-transform + .rs-ins-transform {
+  border-top: 1px solid var(--rs-hairline);
+}
+
+.rs-ins-transform-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--rs-form-row);
+}
+
+.rs-ins-transform-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rs-ins-figure,
+.rs-ins-measuring {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--rs-text-2);
+  white-space: nowrap;
+}
+
+.rs-ins-figure .rs-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-ins-figure-pct {
+  min-width: 30px;
+  text-align: right;
+  color: var(--rs-muted);
+}
+
+.rs-ins-measuring {
+  align-items: center;
+  color: var(--rs-muted);
+}
+
+.rs-ins-measuring .codicon {
+  font-size: 14px;
+}
+
+.rs-ins-measure {
+  flex: none;
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-help {
+  padding-left: 36px;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-transform .rs-ins-error {
+  padding-left: 36px;
+}
+
+.rs-ins-unfold .rs-collapsible-head {
+  margin-left: 31px;
+}
+
+.rs-ins-group .rs-ins-unfold .rs-collapsible-head {
+  margin-left: calc(var(--rs-pad) - 4px);
+}
+
+.rs-ins-unfold .rs-collapsible-button {
+  height: var(--rs-row);
+  font-size: var(--rs-text-2);
+}
+
+.rs-ins-unfold .rs-chevron {
+  font-size: 14px;
+}
+
+.rs-ins-unfold-label {
+  display: inline-flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rs-ins-transform .rs-ins-affected {
+  margin: 2px calc(-1 * var(--rs-pad)) 0;
+}
+
+/* ── Changes ─────────────────────────────────────────────────────────────────── */
+
+.rs-ins-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 0 var(--rs-pad) 4px;
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Treemap ─────────────────────────────────────────────────────────────────── */
+
+.rs-map {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.rs-map-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 var(--rs-pad);
+}
+
+.rs-map-crumbs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.rs-map-crumb {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.rs-map-crumb:not(:last-child) {
+  flex: 0 1 auto;
+}
+
+.rs-map-crumb:last-child {
+  flex: 0 0 auto;
+}
+
+.rs-map-sep {
+  padding: 0 4px;
+  color: var(--rs-muted);
+}
+
+.rs-map-crumb-button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--rs-muted);
+}
+
+.rs-map-crumb-button:hover {
+  color: var(--rs-fg);
+  background: var(--rs-hover);
+}
+
+.rs-map-here {
+  padding: 0 2px;
+  color: var(--rs-fg);
+}
+
+.rs-map-figure {
+  flex: none;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-map-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  margin: 0 var(--rs-pad) var(--rs-pad);
+  overflow: hidden;
+}
+
+.rs-map-message {
+  padding: 12px 0;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-map-cell {
+  position: absolute;
+  overflow: hidden;
+  /* The gap between cells is the page showing through. */
+  border-right: 1px solid var(--rs-surface);
+  border-bottom: 1px solid var(--rs-surface);
+  background: color-mix(in srgb, var(--rs-cell) 72%, var(--rs-surface));
+  color: var(--rs-surface);
+  font-size: var(--rs-text-3);
+  line-height: 14px;
+  cursor: default;
+}
+
+.rs-map-cell.is-group {
+  background: color-mix(in srgb, var(--rs-cell) 16%, var(--rs-surface));
+  color: var(--rs-fg);
+  cursor: zoom-in;
+}
+
+.rs-map-cell.is-dir {
+  background: color-mix(in srgb, var(--rs-cell) 48%, var(--rs-surface));
+  cursor: zoom-in;
+}
+
+.rs-map-cell.is-rest {
+  background: color-mix(in srgb, var(--rs-cell) 34%, var(--rs-surface));
+  color: var(--rs-fg);
+}
+
+/* Light themes: the palette is darker, so cells stay lighter and carry dark text. */
+body.vscode-light .rs-map-cell {
+  background: color-mix(in srgb, var(--rs-cell) 55%, var(--rs-surface));
+  color: var(--rs-fg);
+}
+
+body.vscode-light .rs-map-cell.is-dir {
+  background: color-mix(in srgb, var(--rs-cell) 36%, var(--rs-surface));
+}
+
+body.vscode-light .rs-map-cell.is-rest {
+  background: color-mix(in srgb, var(--rs-cell) 24%, var(--rs-surface));
+}
+
+body.vscode-light .rs-map-cell.is-group {
+  background: color-mix(in srgb, var(--rs-cell) 12%, var(--rs-surface));
+}
+
+body.vscode-light .rs-map-cell:is(.is-file, .is-dir):hover {
+  background: color-mix(in srgb, var(--rs-cell) 75%, var(--rs-surface));
+}
+
+.rs-map-cell.is-file:hover,
+.rs-map-cell.is-dir:hover {
+  background: var(--rs-cell);
+}
+
+.rs-map-cell.is-rest:hover {
+  background: color-mix(in srgb, var(--rs-cell) 50%, var(--rs-surface));
+}
+
+.rs-map-cell.is-group:hover {
+  background: color-mix(in srgb, var(--rs-cell) 26%, var(--rs-surface));
+}
+
+.rs-map-cell:focus-visible {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: -1px;
+  z-index: 1;
+}
+
+.rs-map-cell.is-group:focus-visible {
+  z-index: 0;
+  outline-width: 2px;
+}
+
+body.vscode-high-contrast .rs-map-cell {
+  border: 1px solid var(--vscode-contrastBorder);
+  background: var(--rs-surface);
+  color: var(--rs-fg);
+}
+
+/* High contrast: files and folder blocks carry the full palette colour, framed by the contrast border. */
+body.vscode-high-contrast .rs-map-cell.is-file,
+body.vscode-high-contrast .rs-map-cell.is-dir {
+  background: var(--rs-cell);
+  color: var(--rs-surface);
+}
+
+body.vscode-high-contrast .rs-map-cell:hover {
+  outline: 1px dashed var(--vscode-contrastActiveBorder);
+  outline-offset: -2px;
+}
+
+.rs-map-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 4px 0;
+  white-space: nowrap;
+}
+
+.rs-map-cell.is-group > .rs-map-label {
+  height: 18px;
+  padding-top: 2px;
+  font-size: var(--rs-text-3);
+}
+
+.rs-map-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-map-tokens {
+  flex: none;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-map-cell.is-group .rs-map-tokens {
+  color: var(--rs-muted);
+  opacity: 1;
+}
+
+.rs-map-tokens.is-below {
+  display: block;
+  padding: 0 4px;
+}
+
+.rs-map-tip {
+  display: grid;
+  gap: 2px;
+}
+
+.rs-map-tip-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rs-map-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.rs-map-tip-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  color: var(--rs-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-map-tip-hint {
+  color: var(--rs-muted);
+  font-size: var(--rs-text-3);
+}
+
+/* Harness-only mount of the map (scope/Part.tsx): give it the viewport, as the files column would. */
+.rs-part[data-part='map'] > .rs-map {
+  height: 100vh;
+}

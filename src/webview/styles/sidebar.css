@@ -1,0 +1,807 @@
+/* The sidebar view. */
+
+.rs-sidebar {
+  padding: 8px var(--rs-pad) 72px;
+}
+
+.rs-sidebar.is-empty {
+  padding-top: 12px;
+}
+
+.rs-top {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+/* ── Source line ─────────────────────────────────────────────────────────────── */
+
+.rs-source {
+  display: grid;
+  gap: 4px;
+}
+
+.rs-source-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  height: var(--rs-row);
+  font-size: var(--rs-text-2);
+}
+
+.rs-root {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 55%;
+  height: var(--rs-row);
+  padding: 0 2px 0 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--rs-fg);
+  font-weight: 600;
+}
+
+.rs-root.is-picker {
+  padding: 0 0 0 4px;
+  margin-left: -4px;
+}
+
+.rs-root.is-picker:hover {
+  background: var(--rs-hover);
+}
+
+body.vscode-high-contrast .rs-root.is-picker:hover {
+  border: 1px dashed var(--rs-hover-outline);
+}
+
+.rs-root .codicon {
+  flex: none;
+  font-size: 14px;
+}
+
+.rs-config {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--rs-text-2);
+}
+
+.rs-config .codicon {
+  flex: none;
+  font-size: 14px;
+  color: var(--rs-muted);
+}
+
+.rs-config.is-none {
+  flex: none;
+  gap: 6px;
+}
+
+.rs-source-note {
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+/* ── Scale ───────────────────────────────────────────────────────────────────── */
+
+.rs-scale {
+  display: grid;
+  gap: 2px;
+}
+
+.rs-figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rs-total {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
+  font-size: var(--rs-total-size);
+  font-weight: 400;
+  line-height: 30px;
+  color: var(--rs-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rs-figures.is-empty {
+  display: none;
+}
+
+.rs-total-unit {
+  margin-left: 5px;
+  font-size: var(--rs-text);
+  color: var(--rs-muted);
+}
+
+.rs-approx {
+  margin-right: 3px;
+  color: var(--rs-muted);
+  font-size: 18px;
+}
+
+.rs-files {
+  flex: none;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rs-caption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 18px;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-caption .codicon {
+  font-size: 14px;
+}
+
+.rs-caption.is-warn {
+  color: var(--rs-warning);
+}
+
+.rs-caption.is-over {
+  color: var(--rs-error);
+}
+
+/* ── Actions ─────────────────────────────────────────────────────────────────── */
+
+.rs-actions-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.rs-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rs-split {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rs-split-main {
+  flex: 1;
+}
+
+.rs-split:not(.is-running) .rs-split-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.rs-split-toggle {
+  position: relative;
+  flex: none;
+  width: 24px;
+  padding: 0;
+  border-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* VS Code's own split button draws a short separator between the two halves. */
+.rs-split-toggle::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 1px;
+  background: var(--rs-btn-separator);
+}
+
+.rs-editor-button {
+  flex: 1 1 0;
+}
+
+.rs-pack-stage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-pack-stage .codicon {
+  flex: none;
+  font-size: 14px;
+}
+
+/* ── Pack result ─────────────────────────────────────────────────────────────── */
+
+.rs-result {
+  display: grid;
+  gap: 6px;
+  font-size: var(--rs-text-2);
+}
+
+.rs-result-head,
+.rs-result-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rs-result-head > .codicon,
+.rs-result-line > .codicon {
+  flex: none;
+  font-size: 14px;
+  margin-top: 1px;
+}
+
+.rs-result-ok {
+  color: var(--rs-success) !important;
+}
+
+.rs-result.is-stale .rs-result-ok {
+  color: var(--rs-muted) !important;
+}
+
+.rs-result-line.is-warning > .codicon {
+  color: var(--rs-warning);
+}
+
+.rs-result-line.is-error > .codicon {
+  color: var(--rs-error);
+}
+
+.rs-result-line.is-info > .codicon {
+  color: var(--rs-muted);
+}
+
+.rs-result-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rs-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rs-result-list {
+  display: grid;
+  gap: 1px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-result-list li {
+  min-width: 0;
+}
+
+.rs-result-file {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-result-file > .rs-mono {
+  display: block;
+}
+
+/* ── Pending bar ─────────────────────────────────────────────────────────────── */
+
+.rs-pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  padding: 6px 0 6px 8px;
+  border-left: 2px solid var(--rs-modified);
+  font-size: var(--rs-text-2);
+}
+
+.rs-pending-text {
+  min-width: 0;
+}
+
+.rs-pending-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.rs-pending-actions .rs-button {
+  height: 22px;
+  padding: 0 8px;
+  font-size: var(--rs-text-2);
+}
+
+/* ── Banner ──────────────────────────────────────────────────────────────────── */
+
+.rs-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 3px;
+  background: var(--rs-banner-bg);
+  font-size: var(--rs-text-2);
+}
+
+.rs-banner-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.rs-banner.is-info .rs-banner-icon {
+  color: var(--rs-info);
+}
+
+.rs-banner.is-warning .rs-banner-icon {
+  color: var(--rs-warning);
+}
+
+.rs-banner.is-error .rs-banner-icon {
+  color: var(--rs-error);
+}
+
+.rs-banner-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rs-banner-detail {
+  color: var(--rs-muted);
+  font-size: var(--rs-text-3);
+  overflow-wrap: anywhere;
+}
+
+.rs-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rs-banner-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-banner-list li {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rs-banner-tag {
+  flex: none;
+  width: 48px;
+  color: var(--rs-muted);
+}
+
+/* ── Loose issues ────────────────────────────────────────────────────────────── */
+
+.rs-issues {
+  display: grid;
+  gap: 2px;
+}
+
+/* ── Filter ──────────────────────────────────────────────────────────────────── */
+
+.rs-settings {
+  border-top: 1px solid var(--rs-hairline);
+  padding-top: 4px;
+}
+
+.rs-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 6px;
+}
+
+.rs-filter-box {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: var(--rs-form-row);
+  padding: 0 2px 0 6px;
+  border: 1px solid var(--rs-input-border);
+  border-radius: var(--rs-radius);
+  background: var(--rs-input-bg);
+}
+
+.rs-filter-box:focus-within {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: -1px;
+}
+
+.rs-filter-icon {
+  flex: none;
+  font-size: 14px;
+  color: var(--rs-muted);
+}
+
+.rs-filter-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--rs-input-fg);
+}
+
+.rs-filter-input::placeholder {
+  color: var(--rs-placeholder);
+}
+
+.rs-filter-input:focus,
+.rs-filter-input:focus-visible {
+  outline: none;
+}
+
+.rs-filter-count {
+  flex: none;
+  margin-right: 4px;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-3);
+  white-space: nowrap;
+}
+
+.rs-filter-option {
+  flex: none;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--rs-fg);
+  font-size: var(--rs-text-3);
+}
+
+.rs-filter-option:hover {
+  background: var(--rs-hover);
+}
+
+.rs-filter-option.is-active {
+  background: var(--rs-active-bg);
+  border-color: var(--rs-active-border);
+  color: var(--rs-active-fg);
+}
+
+body.vscode-high-contrast .rs-filter-option:hover:not(.is-active) {
+  border: 1px dashed var(--rs-hover-outline);
+}
+
+/* ── Sections ────────────────────────────────────────────────────────────────── */
+
+.rs-section-header {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rs-section .rs-collapsible-head {
+  margin: 0 calc(-1 * var(--rs-pad));
+  padding: 0 var(--rs-pad) 0 calc(var(--rs-pad) - 2px);
+}
+
+.rs-section .rs-collapsible-head:hover {
+  background: var(--rs-row-hover);
+}
+
+.rs-section .rs-collapsible-button:focus-visible {
+  outline: none;
+}
+
+.rs-section .rs-collapsible-head:has(.rs-collapsible-button:focus-visible) {
+  outline: 1px solid var(--rs-focus);
+  outline-offset: -1px;
+}
+
+body.vscode-high-contrast .rs-section .rs-collapsible-head:hover {
+  outline: 1px dashed var(--rs-hover-outline);
+  outline-offset: -1px;
+}
+
+.rs-section-title {
+  flex: none;
+  font-weight: 600;
+  color: var(--rs-fg);
+}
+
+.rs-section-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-changed {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-changed-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rs-modified);
+}
+
+body.vscode-high-contrast .rs-changed-dot {
+  outline: 1px solid var(--vscode-contrastBorder);
+}
+
+.rs-section-body {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0 10px var(--rs-indent);
+}
+
+.rs-more {
+  justify-self: start;
+  margin-top: 4px;
+  font-size: var(--rs-text-2);
+}
+
+.rs-empty {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 12px 0;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+/* ── Setting row ─────────────────────────────────────────────────────────────── */
+
+.rs-setting {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.rs-setting.is-toggle {
+  padding: 2px 0;
+}
+
+/* Changed settings carry VS Code's modified-item bar in the indentation, like the Settings editor. */
+.rs-setting.is-changed::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -10px;
+  width: 2px;
+  background: var(--rs-modified);
+}
+
+.rs-setting-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--rs-row);
+}
+
+.rs-setting-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-setting-check {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.rs-setting-tools {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.rs-setting-tools .rs-link {
+  margin-right: 4px;
+  font-size: var(--rs-text-2);
+}
+
+/*
+ * Secondary tools (info, Preview) appear on hover and keyboard focus, over the right end of the row, so a row
+ * at rest shows only its control and a label never truncates for tools that are not visible.
+ */
+.rs-hover-tools {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--rs-row);
+  padding-left: 6px;
+  background: var(--rs-surface);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rs-hover-tools .rs-link {
+  margin-right: 4px;
+  font-size: var(--rs-text-2);
+}
+
+.rs-setting.is-changed > .rs-setting-head > .rs-hover-tools {
+  right: 24px;
+}
+
+.rs-setting:hover .rs-hover-tools,
+.rs-compact-row:hover .rs-hover-tools,
+.rs-hover-tools:focus-within,
+.rs-hover-tools:has([aria-describedby]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rs-setting-control {
+  min-width: 0;
+}
+
+.rs-setting-control > .rs-select-wrap {
+  width: 100%;
+}
+
+.rs-setting-notes {
+  display: grid;
+  gap: 2px;
+}
+
+.rs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+}
+
+.rs-note .codicon {
+  flex: none;
+  font-size: 14px;
+  margin-top: 1px;
+  color: inherit;
+}
+
+.rs-note.is-warning .codicon {
+  color: var(--rs-warning);
+}
+
+.rs-note.is-error .codicon {
+  color: var(--rs-error);
+}
+
+.rs-note.is-error {
+  color: var(--rs-fg);
+}
+
+.rs-saving {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--rs-muted);
+  font-size: var(--rs-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-saving .codicon {
+  font-size: 12px;
+  color: inherit;
+}
+
+.rs-saving-link {
+  flex: none;
+  font-size: var(--rs-text-2);
+}
+
+.rs-saving-tip {
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-stack {
+  display: grid;
+  gap: 6px;
+}
+
+/* ── Processors ──────────────────────────────────────────────────────────────── */
+
+.rs-processors {
+  display: grid;
+  gap: 8px;
+}
+
+.rs-processor {
+  display: grid;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--rs-hairline);
+}
+
+.rs-processor-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rs-processor-row > .rs-input {
+  flex: 1;
+}
+
+.rs-processor-row .rs-select-wrap {
+  flex: 1;
+}
+
+.rs-processor-timeout {
+  flex: 1;
+  min-width: 0;
+}
+
+.rs-add {
+  justify-self: start;
+  font-size: var(--rs-text-2);
+}
+
+.rs-result-name {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
