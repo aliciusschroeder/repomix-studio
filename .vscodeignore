@@ -1,0 +1,117 @@
+# Files left out of the VSIX. vsce adds the production dependency tree (node_modules/repomix and what it needs)
+# by itself; the second half of this file prunes that tree to what the engine loads at runtime.
+# Every node_modules rule below is checked by scripts/verify-vsix.mjs, which runs the engine from the unpacked VSIX.
+
+# ── Project files ──────────────────────────────────────────────────────────────────────────
+.vscode/**
+.vscode-test/**
+.vscode-test.mjs
+.github/**
+.gitignore
+.gitattributes
+src/**
+test/**
+docs/**
+scripts/**
+out/**
+coverage/**
+dist-harness*/**
+dist/**/*.map
+media/icon.svg
+schemas/upstream/**
+*.vsix
+*.log
+**/.DS_Store
+package-lock.json
+tsconfig*.json
+biome.json
+esbuild.mjs
+vitest.config.*
+
+# ── node_modules: file kinds nothing loads at runtime ───────────────────────────────────────
+# Type declarations, source maps, TypeScript sources (every runtime entry point is .js/.mjs/.cjs).
+node_modules/**/*.d.ts
+node_modules/**/*.d.mts
+node_modules/**/*.d.cts
+node_modules/**/*.ts
+node_modules/**/*.mts
+node_modules/**/*.cts
+node_modules/**/*.tsx
+node_modules/**/*.map
+node_modules/**/*.tsbuildinfo
+# Markdown other than licences.
+node_modules/**/!(*[Ll][Ii][Cc][Ee][Nn][CcSs][Ee]*).md
+# Tests, examples, benchmarks, CI and tooling config of dependencies.
+node_modules/**/test/**
+node_modules/**/tests/**
+node_modules/**/__tests__/**
+node_modules/**/example/**
+node_modules/**/examples/**
+node_modules/**/benchmark/**
+node_modules/**/.github/**
+node_modules/**/tsconfig*.json
+node_modules/**/.eslintrc*
+node_modules/**/.prettierrc*
+node_modules/**/.editorconfig
+node_modules/**/.npmignore
+node_modules/**/.travis.yml
+node_modules/**/.nycrc*
+node_modules/**/.taprc
+node_modules/**/package-lock.json
+node_modules/**/yarn.lock
+
+# ── node_modules: module formats and assets that are never loaded ────────────────────────────
+# Repomix is ESM and imports gpt-tokenizer's ESM build (GptEncoding, resolveEncodingAsync -> esm/bpeRanks).
+# The CommonJS copy, the raw .tiktoken files, the per-model and per-encoding entry points, and test fixtures
+# are not imported by it.
+node_modules/gpt-tokenizer/cjs/**
+node_modules/gpt-tokenizer/src/**
+node_modules/gpt-tokenizer/data/*.tiktoken
+node_modules/gpt-tokenizer/data/TestPlans.txt
+node_modules/gpt-tokenizer/esm/model/**
+node_modules/gpt-tokenizer/esm/encoding/**
+node_modules/gpt-tokenizer/esm/fixtures/**
+# jschardet: Node resolves "import" to build/index.js; dist/ holds the browser bundles.
+node_modules/jschardet/dist/**
+# web-tree-sitter: the ESM build (web-tree-sitter.js + .wasm) is what Repomix imports.
+node_modules/web-tree-sitter/debug/**
+node_modules/web-tree-sitter/web-tree-sitter.cjs
+# Repomix maps .ts and .tsx to the typescript grammar; tree-sitter-tsx.wasm is never loaded.
+node_modules/@repomix/tree-sitter-wasms/out/tree-sitter-tsx.wasm
+# handlebars: "main" is lib/index.js, which loads dist/cjs. The AMD and browser bundles, the ES sources in lib/
+# and the precompiler CLI are not used.
+node_modules/handlebars/dist/amd/**
+node_modules/handlebars/dist/*.js
+node_modules/handlebars/lib/handlebars/**
+node_modules/handlebars/lib/handlebars*.js
+node_modules/handlebars/lib/precompiler.js
+node_modules/handlebars/bin/**
+node_modules/handlebars/runtime.js
+node_modules/handlebars/types/**
+# source-map: handlebars requires the Node entry (source-map.js -> lib/); dist/ holds browser builds.
+node_modules/source-map/dist/**
+# tar: Repomix imports the ESM entry (dist/esm/index.min.js); the CommonJS build is never loaded.
+node_modules/tar/dist/commonjs/**
+# valibot: ESM entry only.
+node_modules/valibot/dist/index.cjs
+
+# ── node_modules: packages only reachable through features the extension never uses ─────────
+# TypeScript is an optional peer dependency of valibot and is never imported at runtime (and it would ship a
+# platform-specific native binary).
+node_modules/typescript/**
+node_modules/@typescript/**
+# Type-only package (dependency of parse-url).
+node_modules/@types/**
+# The MCP server (repomix --mcp): Repomix imports lib/mcp only through a dynamic import in cliRun.js. zod is
+# used by nothing else.
+node_modules/@modelcontextprotocol/**
+node_modules/zod/**
+node_modules/repomix/lib/mcp/**
+# Watch mode (repomix --watch): chokidar is imported only by cli/actions/watchAction.js, loaded dynamically.
+node_modules/chokidar/**
+node_modules/readdirp/**
+# handlebars' precompiler CLI dependencies; the runtime and compiler in dist/cjs never require them.
+node_modules/uglify-js/**
+node_modules/neo-async/**
+node_modules/minimist/**
+node_modules/wordwrap/**
