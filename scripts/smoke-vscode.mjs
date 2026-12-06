@@ -191,11 +191,19 @@ try {
   const caption = ((await frame.locator('.rs-caption').textContent()) ?? '').trim();
   check(true, `view shows "${seen.at(-1)}" and "${figures.files}" (caption "${caption}"; seen ${seen.join(', ')})`);
 
-  const engines = execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' })
-    .split('\n')
-    .filter((l) => l.includes('engine.mjs'));
+  // Command lines of all processes: `ps` on Linux and macOS; Windows has none (Git's MSYS `ps` lacks `-o`).
+  const commandLines = windows
+    ? execFileSync(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object CommandLine'],
+        { encoding: 'utf8' },
+      )
+    : execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' });
+  // Windows paths compare case-insensitively (the drive letter's case varies).
+  const fold = (text) => (windows ? text.toLowerCase() : text);
+  const engines = commandLines.split(/\r?\n/).filter((l) => l.includes('engine.mjs'));
   check(
-    engines.some((l) => l.includes(path.join(installedPath, 'dist', 'engine.mjs'))),
+    engines.some((l) => fold(l).includes(fold(path.join(installedPath, 'dist', 'engine.mjs')))),
     `engine runs from the installed extension (${engines.length} engine process(es))`,
   );
 
