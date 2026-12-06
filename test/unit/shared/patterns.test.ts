@@ -197,6 +197,9 @@ describe('pattern builders', () => {
     expect(escapeGlob('a*b?c{d}|e')).toBe('a\\*b\\?c\\{d\\}\\|e');
     expect(escapeGlob('!important.md')).toBe('@(!)important.md');
     expect(escapeGlob('!(x).md')).toBe('@(!)\\(x\\).md');
+    // minimatch (detail levels) reads a leading # as a comment.
+    expect(escapeGlob('#notes.md')).toBe('[#]notes.md');
+    expect(escapeGlob('a/#b.md')).toBe('a/#b.md');
     expect(escapeGlob('dir\\file')).toBe('dir\\\\file');
     expect(escapeGlob('x/@(y)')).toBe('x/\\@\\(y\\)');
     expect(escapeGlob('x/+(y)')).toBe('x/\\+\\(y\\)');

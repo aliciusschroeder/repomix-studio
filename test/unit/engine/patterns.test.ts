@@ -8,6 +8,7 @@ import {
   ignorePatternFor,
   includeNeedsEscaping,
   includePatternFor,
+  levelPatternFor,
   repomixignoreLineFor,
 } from '../../../src/shared/patterns';
 import {
@@ -99,6 +100,24 @@ describe('ignorePatternFor', () => {
     const expected = files.filter((f) => !selection(files, target, isDir).includes(f));
     expect(inScopeFiles(p.universe, ev.flags)).toEqual(expected);
     expect(await realFiles(await repomix(), root, config)).toEqual(expected);
+  });
+});
+
+// Detail-level patterns reuse the ignore escapes but are matched with minimatch (Repomix's `resolveFileLevel`
+// and the engine's level matcher), not globby, so they get their own round trip.
+describe('levelPatternFor', () => {
+  it.each(TARGETS)('%s', async (target, isDir) => {
+    const pattern = levelPatternFor(target, isDir);
+    const config = { ignore: ALL_OFF, output: { patterns: [{ pattern, compress: true }] } };
+    const p = await pipeline(root, config);
+    const ev = await evaluate(p, config);
+    const files = Object.keys(TREE).sort();
+    const expected = selection(files, target, isDir);
+    expect(expected.length).toBeGreaterThan(0);
+    const engine = setPaths(p.universe, ev.ruleSets.l0?.match ?? new Uint8Array()).filter((f) => files.includes(f));
+    expect(engine, pattern).toEqual(expected);
+    const rx = await repomix();
+    expect(files.filter((f) => rx.resolveFileLevel(f, config.output) === 'compress')).toEqual(expected);
   });
 });
 
