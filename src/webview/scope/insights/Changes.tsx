@@ -1,4 +1,4 @@
-// Changes: files that entered or left the scope since the baseline.
+// Changes: files that entered or left the scope compared with the baseline (Repomix's defaults until one is set).
 import { useState } from 'preact/hooks';
 import { formatCount, formatDelta, plural } from '../../../shared/format';
 import { extensionOf } from '../../../shared/patterns';
@@ -57,33 +57,49 @@ export function Changes() {
   const baseline = getBaseline(store);
   const changes = baseline.changes.value;
   const mode = store.state.value?.prefs.numberFormat;
-  const setBaseline = (
-    <Button class="rs-ins-small" onClick={() => baseline.reset()} disabled={!baseline.delta.value}>
-      Set baseline
-    </Button>
-  );
   if (!changes) {
     return (
       <div class="rs-ins-changes">
         <Empty>
-          The baseline is taken once the scope is known. Files that enter or leave the scope after that appear here.
+          Once the scope is known, this lists the files that differ from Repomix's defaults or from a baseline you set.
         </Empty>
       </div>
     );
   }
+  const defaults = changes.kind === 'defaults';
   const none = changes.added.length === 0 && changes.removed.length === 0;
-  const since = new Date(changes.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  const since =
+    changes.at === undefined
+      ? ''
+      : new Date(changes.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  const against = defaults ? "Repomix's defaults" : 'the baseline';
   return (
     <div class="rs-ins-changes">
       <div class="rs-ins-toolbar">
-        <span class="rs-ins-caption">Since the baseline from {since}</span>
-        {setBaseline}
+        <span class="rs-ins-caption">
+          {defaults ? "Compared with Repomix's defaults" : `Compared with the baseline from ${since}`}
+        </span>
+        {!defaults && (
+          <LinkButton class="rs-ins-defaults" onClick={() => baseline.useDefaults()}>
+            Compare with defaults
+          </LinkButton>
+        )}
+        <Button
+          class="rs-ins-small rs-ins-set"
+          onClick={() => baseline.reset()}
+          disabled={!baseline.delta.value}
+          title="Compare later changes with the scope as it is now"
+        >
+          Set baseline
+        </Button>
       </div>
       {none ? (
         <Empty>
-          {changes.tokens === 0
-            ? 'Nothing changed since the baseline. Files that enter or leave the scope appear here.'
-            : `The same files are in scope, with ${formatDelta(changes.tokens, mode)} tokens from processing changes. Files that enter or leave the scope appear here.`}
+          {changes.tokens !== 0
+            ? `The same files are in scope as with ${against}, with ${formatDelta(changes.tokens, mode)} tokens from processing changes. Files that enter or leave the scope appear here.`
+            : defaults
+              ? "The scope is the same as with Repomix's defaults. Files your config adds or leaves out appear here."
+              : 'Nothing changed since the baseline. Files that enter or leave the scope appear here.'}
         </Empty>
       ) : (
         <>

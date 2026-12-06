@@ -103,6 +103,11 @@
   width: 132px;
 }
 
+/* Changes: the caption takes the room, the baseline actions sit together on the right. */
+.rs-ins-changes .rs-ins-toolbar .rs-ins-caption {
+  flex: 1 1 auto;
+}
+
 .rs-ins-caption {
   min-width: 0;
   overflow: hidden;
