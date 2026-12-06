@@ -280,7 +280,10 @@ export class Scope {
     return result;
   }
 
-  /** Files a detail-level pattern matches (minimatch with `dot: true`, as `resolveFileLevel` uses it). */
+  /**
+   * Files a detail-level pattern matches (minimatch with `dot: true`, as `resolveFileLevel` uses it). Like
+   * Repomix, the path is matched with every `\` turned into `/`, so a file named `a\b` on POSIX is tested as `a/b`.
+   */
   private levelMatch(pattern: string): Bits {
     let bits = this.levelMatchers.get(pattern);
     if (!bits) {
@@ -288,7 +291,7 @@ export class Scope {
       const matcher: MinimatchLike = this.rx.newMinimatch(pattern);
       const out = bits;
       bitsForEach(this.universe.files, (i) => {
-        if (matcher.match(this.universe.paths[i] as string)) bitSet(out, i);
+        if (matcher.match((this.universe.paths[i] as string).replaceAll('\\', '/'))) bitSet(out, i);
       });
       this.levelMatchers.set(pattern, bits);
     }

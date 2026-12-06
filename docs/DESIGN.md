@@ -65,7 +65,9 @@ followSymbolicLinks: false, onlyFiles: true}`.
   Patterns pass through `expandIgnorePattern`: a trailing `/` is dropped, `**/x` becomes `**/x/**`, and for
   wildcard last segments both forms are kept. globby then turns a pattern that names an existing directory into
   `dir/**`. These are globs, not gitignore syntax: `docs` and `*.log` match at the root only.
-  Custom patterns starting with `!` are skipped with a warning.
+  Custom patterns starting with `!` are skipped with a warning. On Windows, globby does not honor `\[`, `\]` or a
+  leading `\!` (the pattern matches nothing), while `\(`, `\{`, `\+` and a `\!` later in the pattern still work.
+  The generated patterns therefore write `[[]`, `[]]` and `@(!)` for those characters (`escapeGlob`).
 - Ignore sources applied with **gitignore semantics** (one combined `ignore` matcher, last match wins,
   negation works): `.gitignore` files below the root and in parents up to the Git root (`useGitignore`),
   `.ignore` files (`useDotIgnore`), `.repomixignore` files (always on). A `!` line in `.repomixignore` can

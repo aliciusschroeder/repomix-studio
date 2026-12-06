@@ -5,11 +5,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { RepomixConfig } from '../../../src/shared/model';
-import { type TreeSpec, tempDir, writeTree } from './helpers';
+import { portableTree, type TreeSpec, tempDir, writeTree } from './helpers';
 
 const ts = (name: string) => `export const ${name.replace(/\W/g, '_')} = 1;\n`;
 
-export const FIXTURE: TreeSpec = {
+// `proj/star*name.ts` cannot exist on Windows; `portableTree` leaves it out there.
+export const FIXTURE: TreeSpec = portableTree({
   '.git/HEAD': 'ref: refs/heads/main\n',
   '.git/info/exclude': '# local excludes\nsecret.txt\n/local-only/\n*.tmp\n!keep.tmp\nproj/excluded-by-git.ts\n',
   '.gitignore': '*.log\n!important.log\nbuild/\nproj/generated/\n',
@@ -73,7 +74,7 @@ export const FIXTURE: TreeSpec = {
   'proj/tests/a.test.ts': ts('test'),
   'proj/tests/fixtures/data.json': '{}\n',
   'proj/empty-dir': { dir: true },
-};
+});
 
 /** Creates the fixture and returns `{ outer, proj }`. */
 export function makeFixture(): { outer: string; proj: string } {

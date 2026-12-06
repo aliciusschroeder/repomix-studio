@@ -26,6 +26,26 @@ export const tempDir = (prefix: string): string => {
 /** Tree spec: file path → content; `{ link }` makes a symlink (target relative to the link's folder); `{ dir }` an empty folder. */
 export type TreeSpec = Record<string, string | Buffer | { link: string } | { dir: true }>;
 
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i;
+
+/** Whether Windows can hold one path segment as a file or folder name. */
+const isWindowsSegment = (seg: string): boolean =>
+  !/[<>:"|?*\\]|[ .]$/.test(seg) &&
+  !WINDOWS_RESERVED.test(seg) &&
+  ![...seg].some((ch) => (ch.codePointAt(0) as number) < 0x20);
+
+/**
+ * Whether the platform's file system can hold this relative path. Windows rejects `<>:"|?*` and control
+ * characters in names, treats `\` as a separator, drops a trailing space or dot, and reserves device names such
+ * as `CON`, `NUL` or `COM1` (with any extension, so `nul.ts` too). POSIX holds everything but `/` and NUL.
+ */
+export const isPortableName = (rel: string): boolean =>
+  process.platform !== 'win32' || rel.split('/').every(isWindowsSegment);
+
+/** The entries of `spec` the platform can create (see `isPortableName`). */
+export const portableTree = <T extends TreeSpec>(spec: T): T =>
+  Object.fromEntries(Object.entries(spec).filter(([rel]) => isPortableName(rel))) as T;
+
 export function writeTree(root: string, spec: TreeSpec): void {
   for (const [rel, value] of Object.entries(spec)) {
     const abs = path.join(root, rel);
