@@ -4,8 +4,11 @@
 // installed extension, and Pack writes the output file. Saves a screenshot of the window.
 //
 //   xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/smoke-vscode.mjs <file.vsix> --workspace=<folder>
-//       [--code=<VS Code folder>] [--profile=<short dir>] [--shot=<file.png>] [--port=9333]
+//       [--vscode=<version|stable|insiders>] [--code=<VS Code executable>] [--profile=<short dir>]
+//       [--shot=<file.png>] [--port=9333]
 //
+// VS Code comes from `.vscode-test/` (downloaded on first use, `stable` by default) unless `--code` names an
+// executable.
 // The workspace is copied first, so the original stays untouched. `--profile` must be a short path: VS Code puts
 // an IPC socket inside the user data folder, and socket paths are limited to 107 characters.
 import { execFileSync, spawn } from 'node:child_process';
@@ -13,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { downloadAndUnzipVSCode, resolveCliPathFromVSCodeExecutablePath } from '@vscode/test-electron';
 import { chromium } from 'playwright-core';
 
 // The id VS Code gives the installed extension: <publisher>.<name> from the manifest.
@@ -29,7 +33,9 @@ if (!vsix || !workspaceSource) {
   console.error('usage: node scripts/smoke-vscode.mjs <file.vsix> --workspace=<folder> [--code=..] [--profile=..]');
   process.exit(2);
 }
-const codeDir = path.resolve(arg('code', path.join(repo, '.vscode-test/vscode-linux-x64-1.146.0')));
+const executable = arg('code')
+  ? path.resolve(arg('code'))
+  : await downloadAndUnzipVSCode({ version: arg('vscode', 'stable'), cachePath: path.join(repo, '.vscode-test') });
 const profileRoot = path.resolve(arg('profile', path.join(os.tmpdir(), 'rs-smoke')));
 const port = Number(arg('port', '9333'));
 // The profile folder is the user data folder; the extensions folder and the workspace copy sit next to it.
@@ -56,8 +62,8 @@ async function until(fn, timeoutMs, what) {
   }
 }
 
-// VS Code's main socket is <user data>/<version>-main.sock.
-if (`${userData}/1.146-main.sock`.length > 107) {
+// VS Code's main socket is <user data>/<major.minor>-main.sock.
+if (`${userData}/1.999-main.sock`.length > 107) {
   console.error(`--profile is too long for VS Code's IPC socket: ${userData}`);
   process.exit(2);
 }
@@ -92,11 +98,18 @@ fs.writeFileSync(
 );
 
 // ── Install ──
-const cli = path.join(codeDir, 'bin', 'code');
 const common = [`--extensions-dir=${extensionsDir}`, `--user-data-dir=${userData}`, '--no-sandbox'];
-const installLog = execFileSync(cli, ['--install-extension', path.resolve(vsix), ...common], { encoding: 'utf8' });
+// On Windows the CLI is a .cmd script, which Node only runs through a shell (CVE-2024-27980), so quote everything.
+const cliPath = resolveCliPathFromVSCodeExecutablePath(executable);
+const windows = process.platform === 'win32';
+const cli = (args) =>
+  execFileSync(windows ? `"${cliPath}"` : cliPath, windows ? args.map((a) => `"${a}"`) : args, {
+    encoding: 'utf8',
+    shell: windows,
+  });
+const installLog = cli(['--install-extension', path.resolve(vsix), ...common]);
 console.log(installLog.trim());
-const listed = execFileSync(cli, ['--list-extensions', '--show-versions', ...common], { encoding: 'utf8' }).trim();
+const listed = cli(['--list-extensions', '--show-versions', ...common]).trim();
 check(
   listed.split('\n').some((line) => line.startsWith(`${EXTENSION_ID}@`)),
   `installed: ${listed.replace(/\n/g, ', ')}`,
@@ -109,7 +122,7 @@ check(fs.existsSync(path.join(installedPath, 'dist', 'engine.mjs')), `extension 
 const outputFile = path.join(workspace, 'repomix-output.xml');
 fs.rmSync(outputFile, { force: true });
 const child = spawn(
-  path.join(codeDir, 'code'),
+  executable,
   [
     workspace,
     ...common,
@@ -178,11 +191,19 @@ try {
   const caption = ((await frame.locator('.rs-caption').textContent()) ?? '').trim();
   check(true, `view shows "${seen.at(-1)}" and "${figures.files}" (caption "${caption}"; seen ${seen.join(', ')})`);
 
-  const engines = execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' })
-    .split('\n')
-    .filter((l) => l.includes('engine.mjs'));
+  // Command lines of all processes: `ps` on Linux and macOS; Windows has none (Git's MSYS `ps` lacks `-o`).
+  const commandLines = windows
+    ? execFileSync(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object CommandLine'],
+        { encoding: 'utf8' },
+      )
+    : execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' });
+  // Windows paths compare case-insensitively (the drive letter's case varies).
+  const fold = (text) => (windows ? text.toLowerCase() : text);
+  const engines = commandLines.split(/\r?\n/).filter((l) => l.includes('engine.mjs'));
   check(
-    engines.some((l) => l.includes(path.join(installedPath, 'dist', 'engine.mjs'))),
+    engines.some((l) => fold(l).includes(fold(path.join(installedPath, 'dist', 'engine.mjs')))),
     `engine runs from the installed extension (${engines.length} engine process(es))`,
   );
 
