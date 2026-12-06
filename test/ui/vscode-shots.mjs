@@ -3,12 +3,10 @@
 //
 //   xvfb-run -a -s "-screen 0 1600x1000x24" node test/ui/vscode-shots.mjs --workspace=<folder> --out=<dir> [--theme="Default Light Modern"] [--steps=a,b]
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-const require = createRequire(import.meta.url);
-const { runTests } = require('@vscode/test-electron');
+import { runTests } from '@vscode/test-electron';
+import { vscodeExecutable } from './vscode-e2e.mjs';
 
 const arg = (name, fallback) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
@@ -52,7 +50,7 @@ await writeFile(
 );
 
 const code = await runTests({
-  vscodeExecutablePath: path.join(repo, '.vscode-test/vscode-linux-x64-1.146.0/code'),
+  vscodeExecutablePath: await vscodeExecutable(),
   extensionDevelopmentPath: repo,
   extensionTestsPath: path.join(here, 'vscodeRunner.cjs'),
   launchArgs: [workspace, '--no-sandbox', '--disable-gpu', '--disable-extensions', '--user-data-dir', profile],
