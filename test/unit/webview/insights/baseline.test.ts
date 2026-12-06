@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { R_CUSTOM, T_PENDING } from '../../../../src/shared/model';
-import { getBaseline } from '../../../../src/webview/state/baseline';
-import { feed, makeRepo, makeStore } from './helpers';
+import { R_CUSTOM, R_GITIGNORE, R_INCLUDE_MISS, T_PENDING } from '../../../../src/shared/model';
+import { defaultScopeOf, getBaseline } from '../../../../src/webview/state/baseline';
+import { feed, makeRepo, makeStore, ruleSets } from './helpers';
 
 const FILES = [
   { path: 'README.md', tokens: 100 },
@@ -25,7 +25,9 @@ describe('baseline', () => {
     expect(b.ready.value).toBe(false);
     store.scope.value = repo.scope;
     expect(b.ready.value).toBe(true);
-    expect(b.delta.value).toBeUndefined();
+    expect(b.kind.value).toBe('defaults');
+    // docs/x.md is out by a custom ignore line, so it differs from the defaults (no token counts yet).
+    expect(b.delta.value).toEqual({ added: 0, removed: 1, tokens: 0 });
   });
 
   it('reports files that left and entered, with tokens, and marks them and their folders as changed', () => {
@@ -33,6 +35,8 @@ describe('baseline', () => {
     const b = getBaseline(store);
     const repo = makeRepo(FILES);
     feed(store, repo);
+    b.reset();
+    expect(b.kind.value).toBe('snapshot');
     expect(b.delta.value).toBeUndefined();
 
     const next = makeRepo(
@@ -61,6 +65,7 @@ describe('baseline', () => {
     const pending = makeRepo(FILES.map((f) => ({ ...f, state: T_PENDING })));
     feed(store, pending);
     expect(b.ready.value).toBe(true);
+    b.reset();
     // Counts arrive for the same scope: nothing changed.
     store.tokens.value = makeRepo(FILES).tokens;
     expect(b.delta.value).toBeUndefined();
@@ -79,6 +84,7 @@ describe('baseline', () => {
     const { store } = makeStore();
     const b = getBaseline(store);
     feed(store, makeRepo(FILES));
+    b.reset();
     store.scope.value = makeRepo(
       FILES.map((f) => ({ ...f, flags: R_CUSTOM })),
       1,
@@ -94,6 +100,7 @@ describe('baseline', () => {
     const { store } = makeStore();
     const b = getBaseline(store);
     feed(store, makeRepo(FILES));
+    b.reset();
     // A rescan adds a file before the others, so every index shifts; one file was deleted on disk.
     const rescanned = makeRepo([{ path: 'AAA.md', tokens: 70 }, ...FILES.filter((f) => f.path !== 'src/b.ts')], 2, 5);
     store.universe.value = rescanned.universe;
@@ -106,5 +113,49 @@ describe('baseline', () => {
     expect(b.changed(rescanned.index('AAA.md'))).toBe(true);
     expect(b.changed(rescanned.index('src'))).toBe(true);
     expect(b.changed(rescanned.index('src/a.ts'))).toBe(false);
+  });
+
+  it('starts from the scope of Repomix defaults, ignoring config rules but not ignore sources', () => {
+    const { store } = makeStore();
+    const b = getBaseline(store);
+    const repo = makeRepo([
+      { path: 'README.md', tokens: 100, flags: R_INCLUDE_MISS },
+      { path: 'src/a.ts', tokens: 1000 },
+      { path: 'src/b.ts', tokens: 600, flags: R_CUSTOM },
+      { path: 'dist/out.js', tokens: 5000, flags: R_GITIGNORE },
+      { path: 'tmp/log.txt', tokens: 40 },
+      { path: 'repomix-output.xml', tokens: 9000, flags: R_INCLUDE_MISS },
+    ]);
+    // .gitignore matches dist/out.js; the user's config switched .gitignore off and lets tmp/log.txt in,
+    // which .gitignore also matches.
+    repo.scope.sources = {
+      gitignore: ruleSets(repo.n, [repo.index('dist/out.js'), repo.index('tmp/log.txt')]),
+    };
+    feed(store, repo);
+    const base = defaultScopeOf(repo.universe, repo.scope);
+    expect(repo.universe.paths.filter((_, i) => base[i] === 1)).toEqual(['README.md', 'src/a.ts', 'src/b.ts']);
+
+    const c = b.changes.value;
+    expect(c?.kind).toBe('defaults');
+    expect(c?.at).toBeUndefined();
+    expect(c?.added.map((f) => f.path)).toEqual(['tmp/log.txt']);
+    expect(c?.removed.map((f) => f.path)).toEqual(['src/b.ts', 'README.md']);
+    expect(b.delta.value).toEqual({ added: 1, removed: 2, tokens: 40 - 700 });
+    expect(b.changed(repo.index('src'))).toBe(true);
+    expect(b.changed(repo.index('src/a.ts'))).toBe(false);
+  });
+
+  it('can set the edited scope as baseline and go back to the defaults', () => {
+    const { store } = makeStore();
+    const b = getBaseline(store);
+    feed(store, makeRepo(FILES));
+    expect(b.delta.value).toEqual({ added: 0, removed: 1, tokens: -50 });
+    b.reset();
+    expect(b.kind.value).toBe('snapshot');
+    expect(b.changes.value?.at).toBeTypeOf('number');
+    expect(b.delta.value).toBeUndefined();
+    b.useDefaults();
+    expect(b.kind.value).toBe('defaults');
+    expect(b.delta.value).toEqual({ added: 0, removed: 1, tokens: -50 });
   });
 });

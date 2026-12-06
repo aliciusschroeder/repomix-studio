@@ -108,7 +108,7 @@ function BaselineDelta() {
   if (!delta || (delta.added === 0 && delta.removed === 0 && delta.tokens === 0)) return null;
   return (
     <span class="rs-baseline">
-      <span class="rs-muted">Since baseline</span>
+      <span class="rs-muted">{baseline.kind.value === 'defaults' ? 'Vs. defaults' : 'Since baseline'}</span>
       {delta.added > 0 && <span class="rs-gain">+{formatCount(delta.added)}</span>}
       {delta.removed > 0 && <span class="rs-loss">−{formatCount(delta.removed)}</span>}
       <span class="rs-muted">{delta.added + delta.removed === 1 ? 'file' : 'files'}</span>

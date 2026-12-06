@@ -163,10 +163,16 @@ describe('Types, Processing, Changes and Notes', () => {
     expect(sent.at(-1)).toEqual({ type: 'set', path: 'output.compress', value: true });
   });
 
-  it('lists changes against the baseline and resets it', async () => {
+  it('compares with the defaults, sets the edited scope as baseline and goes back', async () => {
     const repo = await mount(h(Insights, {}));
     await click(q('#rs-ins-tab-changes'));
+    expect(q('.rs-ins-changes').textContent).toContain("Compared with Repomix's defaults");
+    // docs/old.md is out by a custom ignore line, which the defaults do not have.
+    expect(getBaseline(store).delta.value).toEqual({ added: 0, removed: 1, tokens: -5_000 });
+    expect(q<HTMLButtonElement>('.rs-ins-set').disabled).toBe(false);
+    await click(q('.rs-ins-set'));
     expect(q('.rs-ins-changes').textContent).toContain('Nothing changed since the baseline');
+    expect(q<HTMLButtonElement>('.rs-ins-set').disabled).toBe(true);
     const flags = Uint16Array.from(repo.scope.flags);
     flags[repo.index('src/c.tsx')] = R_CUSTOM;
     await act(() => {
@@ -176,8 +182,12 @@ describe('Types, Processing, Changes and Notes', () => {
     expect(root.querySelector('.rs-ins-dot')).not.toBeNull();
     await click(q('.rs-ins-changes [data-path="src/c.tsx"]'));
     expect(store.reveal.value?.path).toBe('src/c.tsx');
-    await click(q('.rs-ins-changes .rs-button'));
+    await click(q('.rs-ins-set'));
     expect(getBaseline(store).delta.value).toBeUndefined();
+    expect(q('.rs-ins-changes').textContent).toContain('Nothing changed since the baseline');
+    await click(q('.rs-ins-defaults'));
+    expect(getBaseline(store).kind.value).toBe('defaults');
+    expect(getBaseline(store).delta.value).toEqual({ added: 0, removed: 2, tokens: -25_000 });
   });
 
   it('shows rules that match nothing and focuses them on click', async () => {
