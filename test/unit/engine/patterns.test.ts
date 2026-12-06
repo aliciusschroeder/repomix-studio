@@ -10,9 +10,21 @@ import {
   includePatternFor,
   repomixignoreLineFor,
 } from '../../../src/shared/patterns';
-import { evaluate, inScopeFiles, pipeline, realFiles, repomix, setPaths, tempDir, writeTree } from './helpers';
+import {
+  evaluate,
+  inScopeFiles,
+  isPortableName,
+  pipeline,
+  portableTree,
+  realFiles,
+  repomix,
+  setPaths,
+  tempDir,
+  writeTree,
+} from './helpers';
 
-const TREE = {
+// Names with `*`, `?`, `\` or a trailing space cannot exist on Windows; those cases run on POSIX only.
+const TREE = portableTree({
   'app/(site)/[id]/page.tsx': 'a',
   'app/(site)/[id]/other.tsx': 'b',
   'app/(site)/i/page.tsx': 'c',
@@ -39,10 +51,10 @@ const TREE = {
   'backslash.ts': 'x',
   'plus+(x).ts': 'y',
   'plusx.ts': 'z',
-};
+});
 
 /** Paths under test: [path, isDir]. */
-const TARGETS: [string, boolean][] = [
+const ALL_TARGETS: [string, boolean][] = [
   ['app/(site)/[id]/page.tsx', false],
   ['app/(site)/[id]', true],
   ['app/(site)', true],
@@ -59,6 +71,7 @@ const TARGETS: [string, boolean][] = [
   ['back\\slash.ts', false],
   ['plus+(x).ts', false],
 ];
+const TARGETS = ALL_TARGETS.filter(([target]) => isPortableName(target));
 
 let root: string;
 beforeAll(() => {
@@ -146,18 +159,21 @@ describe('repomixignoreLineFor', () => {
     },
   );
 
-  it('backslash names: the builder line does not match, in Repomix and in the engine alike', async () => {
-    const target = 'back\\slash.ts';
-    fs.writeFileSync(path.join(root, '.repomixignore'), `${repomixignoreLineFor(target, false)}\n`);
-    try {
-      const config = { ignore: ALL_OFF };
-      const p = await pipeline(root, config);
-      const ev = await evaluate(p, config);
-      const real = await realFiles(await repomix(), root, config);
-      expect(real).toContain(target);
-      expect(inScopeFiles(p.universe, ev.flags)).toEqual(real);
-    } finally {
-      fs.rmSync(path.join(root, '.repomixignore'));
-    }
-  });
+  it.runIf(isPortableName('back\\slash.ts'))(
+    'backslash names: the builder line does not match, in Repomix and in the engine alike',
+    async () => {
+      const target = 'back\\slash.ts';
+      fs.writeFileSync(path.join(root, '.repomixignore'), `${repomixignoreLineFor(target, false)}\n`);
+      try {
+        const config = { ignore: ALL_OFF };
+        const p = await pipeline(root, config);
+        const ev = await evaluate(p, config);
+        const real = await realFiles(await repomix(), root, config);
+        expect(real).toContain(target);
+        expect(inScopeFiles(p.universe, ev.flags)).toEqual(real);
+      } finally {
+        fs.rmSync(path.join(root, '.repomixignore'));
+      }
+    },
+  );
 });

@@ -79,7 +79,7 @@ describe('exclude (entry in scope)', () => {
     ]);
     expect(primaryId(entry, context)).toBe('exclude.custom');
     expect(planScopeAction(entry, 'exclude.custom', context)?.edits).toEqual([
-      { kind: 'rule', op: { op: 'add', list: 'ignore', pattern: 'app/\\[id\\]/page.tsx' } },
+      { kind: 'rule', op: { op: 'add', list: 'ignore', pattern: 'app/[[]id[]]/page.tsx' } },
     ]);
   });
 
