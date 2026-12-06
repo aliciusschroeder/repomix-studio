@@ -2,7 +2,8 @@ import type { ButtonHTMLAttributes, ComponentChildren, Ref } from 'preact';
 import { Icon } from './Icon';
 import { type TipContent, useTip } from './Tooltip';
 
-export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'icon' | 'ref'> {
+export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'icon' | 'ref' | 'class'> {
+  class?: string;
   variant?: 'primary' | 'secondary';
   icon?: string;
   children?: ComponentChildren;
@@ -18,7 +19,9 @@ export function Button({ variant = 'secondary', icon, children, class: cls, butt
   );
 }
 
-export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'icon' | 'label' | 'ref'> {
+export interface IconButtonProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'icon' | 'label' | 'ref' | 'class'> {
+  class?: string;
   icon: string;
   /** Accessible name, also the tooltip unless `tip` is given. */
   label: string;
@@ -43,7 +46,8 @@ export function IconButton({ icon, label, tip, active, class: cls, buttonRef, ..
   );
 }
 
-export interface LinkButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'ref'> {
+export interface LinkButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'ref' | 'class'> {
+  class?: string;
   children: ComponentChildren;
 }
 

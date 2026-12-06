@@ -64,6 +64,7 @@ export function buildStructure(universe: UniverseData): TreeStructure {
   const depth = new Uint16Array(n);
   const end = new Int32Array(n);
   const nameStart = new Int32Array(n);
+  // oxlint-disable-next-line unicorn/no-new-array -- pre-sized on purpose, filled by index below
   const lowerNames: string[] = new Array(n);
   const stack = new Int32Array(Math.max(1, n));
   let top = 0;
@@ -424,6 +425,7 @@ export function flatten(agg: TreeAggregates, scope: ScopeData, opts: FlattenOpti
 
   // Iterative depth-first walk; one frame per open folder: its child list and a cursor.
   const depthCap = s.maxDepth + 2;
+  // oxlint-disable-next-line unicorn/no-new-array -- pre-sized on purpose, filled by index below
   const lists: Int32Array[] = new Array(depthCap);
   const cursor = new Int32Array(depthCap);
   const seen = new Int32Array(depthCap);

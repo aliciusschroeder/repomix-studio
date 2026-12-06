@@ -70,6 +70,9 @@ async function importTs(relative) {
   return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 }
 
+/** @param {string} a @param {string} b */
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
 const isContainer = (node) => node?.type === 'object' && node.properties !== undefined;
 
 /** Dotted paths of every setting in the upstream schema: properties that are not plain containers. */
@@ -139,7 +142,7 @@ export async function buildSchema({ upstream = JSON.parse(readFileSync(UPSTREAM_
       if (setting.options) {
         const values = setting.options.map((o) => o.value);
         if (!node.enum) problems.push(`${dotted}: the catalog lists options but the upstream schema has no enum`);
-        else if (JSON.stringify([...node.enum].sort()) !== JSON.stringify([...values].sort())) {
+        else if (JSON.stringify([...node.enum].sort(byText)) !== JSON.stringify([...values].sort(byText))) {
           problems.push(`${dotted}: catalog options ${values.join('|')} differ from enum ${node.enum.join('|')}`);
         }
         const byValue = new Map(setting.options.map((o) => [o.value, o]));

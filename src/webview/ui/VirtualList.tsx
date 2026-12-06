@@ -9,7 +9,8 @@ export interface ScrollRequest {
   align?: 'nearest' | 'center';
 }
 
-export interface VirtualListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ref' | 'children'> {
+export interface VirtualListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ref' | 'children' | 'class'> {
+  class?: string;
   count: number;
   rowHeight: number;
   renderRow: (index: number) => ComponentChildren;

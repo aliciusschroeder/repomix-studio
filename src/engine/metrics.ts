@@ -459,7 +459,7 @@ export class Metrics {
   }
 
   private checkMeasures(): void {
-    for (const m of [...this.measures.values()]) {
+    for (const m of Array.from(this.measures.values())) {
       if (m.gen !== this.gen) continue;
       const report = this.measureReport(m, 'measuring');
       if (report.progress && report.progress.done === report.progress.total) {

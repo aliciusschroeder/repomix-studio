@@ -40,6 +40,7 @@ export function Insights() {
   useEffect(() => {
     if (reveal?.section && isTab(reveal.section)) select(reveal.section);
     // Only a new request (seq) should switch tabs, not a re-render.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [reveal?.seq]);
 
   const onKeyDown = (e: KeyboardEvent) => {

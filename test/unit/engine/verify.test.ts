@@ -69,6 +69,7 @@ describe('verify', () => {
     const log = new EventLog();
     const session = new Session(log.push, { workerUrl, verifyDelayMs: 50 });
     // Simulates an engine bug: the composed scope drops one file Repomix packs.
+    // oxlint-disable-next-line typescript/unbound-method -- called with apply(this) below
     const original = Scope.prototype.evaluate;
     Scope.prototype.evaluate = async function (this: Scope, ...args) {
       const ev = await original.apply(this, args);

@@ -197,6 +197,7 @@ describe('Types, Processing, Changes and Notes', () => {
 
 describe('TreeMap', () => {
   it('lays out cells, zooms into folders, opens files, and keeps one tab stop', async () => {
+    // oxlint-disable-next-line typescript/unbound-method -- only put back on the prototype afterwards
     const original = HTMLElement.prototype.getBoundingClientRect;
     HTMLElement.prototype.getBoundingClientRect = () => ({
       x: 0,

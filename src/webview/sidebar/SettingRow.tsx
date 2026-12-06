@@ -21,6 +21,7 @@ import {
   ProcessorsControl,
   SegmentedControl,
   SelectControl,
+  str,
   TextControl,
   TokenTreeControl,
   tokenTreeMode,
@@ -34,7 +35,10 @@ export function describeDefault(def: SettingDef, config: RepomixConfig): string 
       return value ? 'On' : 'Off';
     case 'segmented':
     case 'select':
-      return def.options?.find((o) => o.value === value)?.label ?? String(value ?? 'Not set');
+      return (
+        def.options?.find((o) => o.value === value)?.label ??
+        (value === undefined || value === null ? 'Not set' : str(value))
+      );
     case 'bytes':
       return typeof value === 'number' ? formatBytes(value) : 'None';
     case 'number':

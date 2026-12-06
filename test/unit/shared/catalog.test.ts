@@ -4,6 +4,8 @@ import { BUDGET_PRESETS, SECTIONS, SETTINGS, settingAt, settingsOf } from '../..
 import { REPOMIX_DEFAULTS, type RepomixConfig, TRANSFORM_IDS } from '../../../src/shared/model';
 
 /** Configs a user can actually end up with: empty, partial, wrong types, unknown values. */
+const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
 const ODD_CONFIGS: unknown[] = [
   {},
   REPOMIX_DEFAULTS,
@@ -95,8 +97,8 @@ describe('catalog', () => {
   });
 
   it('links each transform id to exactly one setting', () => {
-    const linked = SETTINGS.filter((s) => s.transform).map((s) => s.transform);
-    expect([...linked].sort()).toEqual([...TRANSFORM_IDS].sort());
+    const linked = SETTINGS.flatMap((s) => (s.transform ? [s.transform] : []));
+    expect([...linked].sort(byText)).toEqual([...TRANSFORM_IDS].sort(byText));
     for (const s of SETTINGS.filter((x) => x.transform)) {
       expect(s.control, s.path).toBe('toggle');
       expect(s.section, s.path).toBe('processing');

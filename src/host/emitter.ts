@@ -16,7 +16,8 @@ export class Emitter<T> {
   };
 
   fire(value: T): void {
-    for (const listener of [...this.listeners]) listener(value);
+    // A copy: a listener may add or remove listeners, and only the current ones hear this value.
+    for (const listener of Array.from(this.listeners)) listener(value);
   }
 
   dispose(): void {

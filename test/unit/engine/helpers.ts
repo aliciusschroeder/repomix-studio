@@ -32,7 +32,7 @@ const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)
 const isWindowsSegment = (seg: string): boolean =>
   !/[<>:"|?*\\]|[ .]$/.test(seg) &&
   !WINDOWS_RESERVED.test(seg) &&
-  ![...seg].some((ch) => (ch.codePointAt(0) as number) < 0x20);
+  !Array.from(seg).some((ch) => (ch.codePointAt(0) as number) < 0x20);
 
 /**
  * Whether the platform's file system can hold this relative path. Windows rejects `<>:"|?*` and control

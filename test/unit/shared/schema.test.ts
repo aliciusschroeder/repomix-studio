@@ -179,6 +179,7 @@ describe('generated schema', () => {
       { output: { splitOutput: 0 } },
       { tokenCount: { encoding: 'gpt2' } },
     ]) {
+      // oxlint-disable-next-line vitest/require-to-throw-message -- the message is Repomix's, not ours to pin
       expect(() => repomix.mergeConfigs(process.cwd(), bad as never, {})).toThrow();
     }
   });
