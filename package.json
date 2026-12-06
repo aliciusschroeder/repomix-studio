@@ -521,23 +521,23 @@
     "repomix": "1.19.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
+    "@biomejs/biome": "2.6.9",
     "@preact/signals": "2.11.4",
     "@types/node": "^22.18.0",
-    "@types/vscode": "1.105.0",
+    "@types/vscode": "1.146.0",
     "@types/vscode-webview": "1.57.5",
     "@vscode/codicons": "0.0.46-24",
     "@vscode/test-cli": "0.0.15",
     "@vscode/test-electron": "3.1.0",
-    "@vscode/vsce": "4.1.0",
+    "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
     "json5": "2.2.3",
     "jsonc-parser": "3.3.1",
-    "playwright-core": "1.65.0",
+    "playwright-core": "1.65.1",
     "preact": "11.2.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
