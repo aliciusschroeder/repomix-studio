@@ -211,7 +211,8 @@ export function lintPattern(list: RuleList, pattern: string, ctx: LintContext): 
  *
  * `[`, `]` and a leading `!` use glob syntax instead of a backslash: on Windows, Repomix's globby ignores `\[`,
  * `\]` and `\!`, so those patterns would match nothing there. `[[]`, `[]]` and `@(!)` work on every platform,
- * which also keeps a shared config portable.
+ * which also keeps a shared config portable. A leading `#` becomes `[#]`: minimatch, which matches detail-level
+ * patterns, reads a pattern starting with `#` as a comment that matches nothing.
  */
 export const escapeGlob = (path: string): string =>
   path
@@ -219,6 +220,7 @@ export const escapeGlob = (path: string): string =>
     .replace(/[*?{}()|]/g, '\\$&')
     .replace(/[[\]]/g, '[$&]')
     .replace(/^!/, '@(!)')
+    .replace(/^#/, '[#]')
     .replace(/([!+@])(?=\\\()/g, '\\$1');
 
 /** Include pattern for a path. Repomix escapes ( ) [ ] itself, so the path is used as it is. */
