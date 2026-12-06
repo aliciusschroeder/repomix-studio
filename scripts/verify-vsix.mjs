@@ -563,7 +563,7 @@ try {
       [/^(src|test|docs|scripts|\.vscode|\.vscode-test|dist-harness[^/]*)\//, 'project sources or harness output'],
       [/^dist\/.*\.map$/, 'source maps in dist'],
       [
-        /^(package-lock\.json|tsconfig[^/]*\.json|biome\.json|\.oxlintrc\.json|\.oxfmtrc\.json|esbuild\.mjs|vitest\.config\.[^/]+|\.vscode-test\.mjs)$/,
+        /^(package-lock\.json|tsconfig[^/]*\.json|\.oxlintrc\.json|\.oxfmtrc\.json|esbuild\.mjs|vitest\.config\.[^/]+|\.vscode-test\.mjs)$/,
         'lock or config files',
       ],
       [/(^|\/)node_modules\/(typescript|@typescript)\//, 'TypeScript'],

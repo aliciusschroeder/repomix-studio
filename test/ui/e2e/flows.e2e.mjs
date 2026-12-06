@@ -121,9 +121,9 @@ try {
   await sleep(800);
 
   // Native context menu on a tree row.
-  await editor.locator('.rs-ffilter-input').fill('biome.json');
+  await editor.locator('.rs-ffilter-input').fill('package.json');
   await sleep(700);
-  const target = editor.locator('.rs-trow[data-path="biome.json"]');
+  const target = editor.locator('.rs-trow[data-path="package.json"]');
   await target.click({ button: 'right' });
   await until(
     async () => (await page.locator('.context-view .monaco-menu').count()) > 0,
@@ -137,11 +137,11 @@ try {
   await shot('04-context-menu');
   await page.locator('.context-view .monaco-menu .action-label', { hasText: 'Exclude from Scope' }).click();
   await until(
-    async () => (await readFile(configPath, 'utf8')).includes('"biome.json"'),
+    async () => (await readFile(configPath, 'utf8')).includes('"package.json"'),
     'Exclude from Scope adds the pattern to the config file',
   );
   await until(
-    async () => /biome\.json/.test((await editor.locator('.rs-toast').first().textContent()) ?? ''),
+    async () => /package\.json/.test((await editor.locator('.rs-toast').first().textContent()) ?? ''),
     'a toast confirms the change',
   );
   await shot('05-excluded');

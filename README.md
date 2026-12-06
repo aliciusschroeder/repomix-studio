@@ -237,7 +237,8 @@ Requirements: Node.js 22 and npm.
 npm ci
 npm run build            # dist/: extension host, engine, metrics worker, webview
 npm run watch            # rebuild on change
-npm run check            # type-check, lint (Biome) and unit tests (vitest)
+npm run check            # type-check, lint (Oxlint), format check (Oxfmt) and unit tests (vitest)
+npm run format           # format src, test and scripts with Oxfmt
 npm run test:integration # VS Code integration tests, run under xvfb-run on Linux
 npm run harness          # dist-harness/: the webview UI against a mock host, for any browser
 npm run schema           # regenerate schemas/repomix-config.schema.json

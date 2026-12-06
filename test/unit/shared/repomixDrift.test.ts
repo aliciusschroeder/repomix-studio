@@ -24,7 +24,7 @@ const LIB = path.dirname(ENTRY);
 const PKG = path.join(LIB, '..');
 
 // Repomix internals are plain JavaScript loaded by file path; they have no static types here.
-// biome-ignore lint/suspicious/noExplicitAny: module namespace of an untyped JS file
+// oxlint-disable-next-line typescript/no-explicit-any -- module namespace of an untyped JS file
 const internal = (relative: string): Promise<any> => import(pathToFileURL(path.join(LIB, relative)).href);
 
 const CWD = path.resolve(__dirname, '../../..');

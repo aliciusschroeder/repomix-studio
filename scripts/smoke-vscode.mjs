@@ -169,7 +169,7 @@ try {
   const readTotal = async () =>
     ((await frame.locator('.rs-total').textContent()) ?? '').replace(/\s*tokens/, ' tokens').trim();
   const seen = [figures.total];
-  for (let stable = 0; stable < 5 && seen.length < 200; ) {
+  for (let stable = 0; stable < 5 && seen.length < 200;) {
     await sleep(1000);
     const now = await readTotal();
     stable = now === seen.at(-1) ? stable + 1 : 0;

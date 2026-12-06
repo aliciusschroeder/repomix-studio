@@ -293,7 +293,7 @@ export class SnapFs {
    * cached listing, and only a folder that listing shows as an existing directory counts.
    */
   private recordFrontier(dir: string, frontier: Set<string>): void {
-    for (let child = dir, parent = path.dirname(dir); isInside(this.root, parent) && child !== parent; ) {
+    for (let child = dir, parent = path.dirname(dir); isInside(this.root, parent) && child !== parent;) {
       const listing = this.dirs.get(parent);
       if (listing) {
         if (listing.byName.get(path.basename(child))?.kind === KIND_DIR) frontier.add(child);

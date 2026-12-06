@@ -478,10 +478,10 @@ three become tabs.
 ## 7. Working rules
 
 - Own only the directories assigned to you. Do not edit `package.json`, `package.nls.json`, `esbuild.mjs`,
-  `tsconfig*.json`, `biome.json`, `vitest.config.mts` or this document. `src/shared/` may only be changed
+  `tsconfig*.json`, `.oxlintrc.json`, `.oxfmtrc.json`, `vitest.config.mts` or this document. `src/shared/` may only be changed
   additively (new exports, new optional fields) and every such change must be listed in your report.
-- TypeScript strict, no `any` without a comment that says why. Format with
-  `npx biome check --write <your paths>`. Type-check with `npx tsc -p src/<area> --noEmit`.
+- TypeScript strict, no `any` without a comment that says why. Format with `npx oxfmt <your paths>`, lint with
+  `npx oxlint <your paths>`. Type-check with `npx tsc -p src/<area> --noEmit`.
 - Tests: vitest, in `test/unit/<area>/`. Run only your own: `npx vitest run test/unit/<area>`.
 - Build only your bundle: `node esbuild.mjs --only=engine` (or `host`, `webview`). Harness:
   `node esbuild.mjs --harness --outdir=<your own folder>`.

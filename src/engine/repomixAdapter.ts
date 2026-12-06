@@ -122,9 +122,11 @@ export interface RepomixApi {
     config: MergedConfig,
     progress: () => void,
   ): Promise<{ path: string; content: string }[]>;
-  TokenCounter: new (
-    encoding: string,
-  ) => { init(): Promise<void>; countTokens(content: string, path?: string): number; free(): void };
+  TokenCounter: new (encoding: string) => {
+    init(): Promise<void>;
+    countTokens(content: string, path?: string): number;
+    free(): void;
+  };
   pack(rootDirs: string[], config: MergedConfig, progress?: (message: string) => void): Promise<PackResultLike>;
   defaultIgnoreList: string[];
   setLogLevel(level: number): void;
@@ -158,7 +160,7 @@ export interface RepomixApi {
 const SILENT = -1;
 
 // Loaded modules have no static types here: these are runtime imports of plain JavaScript files.
-// biome-ignore lint/suspicious/noExplicitAny: module namespaces of untyped JS files
+// oxlint-disable-next-line typescript/no-explicit-any -- module namespaces of untyped JS files
 type AnyModule = any;
 
 const importFile = (file: string): Promise<AnyModule> => import(pathToFileURL(file).href);

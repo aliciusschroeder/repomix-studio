@@ -19,8 +19,10 @@ export function Button({ variant = 'secondary', icon, children, class: cls, butt
   );
 }
 
-export interface IconButtonProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'icon' | 'label' | 'ref' | 'class'> {
+export interface IconButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'icon' | 'label' | 'ref' | 'class'
+> {
   class?: string;
   icon: string;
   /** Accessible name, also the tooltip unless `tip` is given. */
