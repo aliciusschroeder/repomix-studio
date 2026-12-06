@@ -38,8 +38,6 @@ jobs:
           - os: ubuntu-latest
             node: '24'
     runs-on: ${{ matrix.os }}
-    # Windows reports but does not fail the run until the suite passes there (issue #3).
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -61,6 +59,7 @@ jobs:
           key: vscode-${{ runner.os }}-${{ hashFiles('package.json', '.vscode-test.mjs') }}
           restore-keys: vscode-${{ runner.os }}-
       - run: node esbuild.mjs --only=host
+      # Every scenario on the minimum VS Code version from engines.vscode and on stable (see .vscode-test.mjs).
       - run: xvfb-run -a npx vscode-test
         env:
           REPOMIX_STUDIO_TEST_DIR: /tmp/rs
