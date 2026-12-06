@@ -206,12 +206,19 @@ export function lintPattern(list: RuleList, pattern: string, ctx: LintContext): 
   return hints;
 }
 
-/** Escapes glob syntax so a real path can be used in an ignore or detail-level pattern. */
+/**
+ * Escapes glob syntax so a real path can be used in an ignore or detail-level pattern.
+ *
+ * `[`, `]` and a leading `!` use glob syntax instead of a backslash: on Windows, Repomix's globby ignores `\[`,
+ * `\]` and `\!`, so those patterns would match nothing there. `[[]`, `[]]` and `@(!)` work on every platform,
+ * which also keeps a shared config portable.
+ */
 export const escapeGlob = (path: string): string =>
   path
     .replace(/\\/g, '\\\\')
-    .replace(/[*?[\]{}()|]/g, '\\$&')
-    .replace(/^!/, '\\!')
+    .replace(/[*?{}()|]/g, '\\$&')
+    .replace(/[[\]]/g, '[$&]')
+    .replace(/^!/, '@(!)')
     .replace(/([!+@])(?=\\\()/g, '\\$1');
 
 /** Include pattern for a path. Repomix escapes ( ) [ ] itself, so the path is used as it is. */

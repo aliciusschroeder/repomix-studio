@@ -191,9 +191,12 @@ describe('lintPattern', () => {
 describe('pattern builders', () => {
   it('escapeGlob escapes glob syntax, a leading ! and extglob prefixes', () => {
     expect(escapeGlob('src/a.ts')).toBe('src/a.ts');
-    expect(escapeGlob('app/(site)/[id]/page.tsx')).toBe('app/\\(site\\)/\\[id\\]/page.tsx');
+    // Brackets and a leading ! use glob syntax, not a backslash, so the pattern also works on Windows.
+    expect(escapeGlob('app/(site)/[id]/page.tsx')).toBe('app/\\(site\\)/[[]id[]]/page.tsx');
+    expect(escapeGlob('a]b[c')).toBe('a[]]b[[]c');
     expect(escapeGlob('a*b?c{d}|e')).toBe('a\\*b\\?c\\{d\\}\\|e');
-    expect(escapeGlob('!important.md')).toBe('\\!important.md');
+    expect(escapeGlob('!important.md')).toBe('@(!)important.md');
+    expect(escapeGlob('!(x).md')).toBe('@(!)\\(x\\).md');
     expect(escapeGlob('dir\\file')).toBe('dir\\\\file');
     expect(escapeGlob('x/@(y)')).toBe('x/\\@\\(y\\)');
     expect(escapeGlob('x/+(y)')).toBe('x/\\+\\(y\\)');
@@ -211,14 +214,14 @@ describe('pattern builders', () => {
   });
 
   it('ignorePatternFor and levelPatternFor escape the path', () => {
-    expect(ignorePatternFor('app/[id]', true)).toBe('app/\\[id\\]/**');
+    expect(ignorePatternFor('app/[id]', true)).toBe('app/[[]id[]]/**');
     expect(ignorePatternFor('a/b.ts', false)).toBe('a/b.ts');
     expect(levelPatternFor('docs', true)).toBe('docs/**');
   });
 
   it('extensionPattern and nameAnywherePattern match in every folder', () => {
     expect(extensionPattern('ts')).toBe('**/*.ts');
-    expect(extensionPattern('[x]')).toBe('**/*.\\[x\\]');
+    expect(extensionPattern('[x]')).toBe('**/*.[[]x[]]');
     expect(nameAnywherePattern('.DS_Store')).toBe('**/.DS_Store');
     expect(nameAnywherePattern('a*')).toBe('**/a\\*');
   });
