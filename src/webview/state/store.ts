@@ -93,7 +93,7 @@ function wrap<T>(Ctor: ViewCtor<T>, data: Buf): T {
     copy.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
     return new Ctor(copy.buffer);
   }
-  return new Ctor(data as ArrayBuffer);
+  return new Ctor(data);
 }
 
 export const wrapSets = (w: WireSets): RuleSets => ({
@@ -225,7 +225,7 @@ export function createStore(view: ViewKind, api: HostApi, options: StoreOptions 
       if (value === undefined) deleteAt(next, path);
       else setAt(next, path, cloneConfig(value));
     }
-    return next as RepomixConfig;
+    return next;
   });
 
   const animate = computed(() => (state.value?.prefs.animations ?? true) && !reducedMotion());

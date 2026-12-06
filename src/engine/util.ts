@@ -32,5 +32,5 @@ export const isInside = (root: string, abs: string): boolean => {
 export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /** Removes ANSI colour and cursor sequences (Repomix colours its progress messages with picocolors). */
-// biome-ignore lint/suspicious/noControlCharactersInRegex: matching the ESC character is the point
+// oxlint-disable-next-line no-control-regex -- matching the ESC character is the point
 export const stripAnsi = (text: string): string => text.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '');

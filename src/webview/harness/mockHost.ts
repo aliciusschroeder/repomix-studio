@@ -572,7 +572,7 @@ export class MockHost {
     for (const [id, sets] of Object.entries(s.rules)) {
       const frontier = this.snap?.frontier.get(id);
       // The real host drops `frontier` on the wire today; the capture keeps it so the UI can be checked.
-      rules[id] = frontier ? ({ ...wireSets(sets), frontier } as WireSets) : wireSets(sets);
+      rules[id] = frontier ? { ...wireSets(sets), frontier } : wireSets(sets);
     }
     const sources: WireScope['sources'] = {};
     for (const [id, sets] of Object.entries(s.sources)) if (sets) sources[id as SourceId] = wireSets(sets);

@@ -123,6 +123,7 @@ describe('package.json', () => {
 
   it('completes walkthrough steps with declared commands and views', () => {
     const events = pkg.contributes.walkthroughs.flatMap((w) => w.steps.flatMap((s) => s.completionEvents ?? []));
+    expect(events.length).toBeGreaterThan(0);
     for (const event of events) {
       const [kind, id = ''] = event.split(/:(.*)/);
       if (kind === 'onCommand') expect(declared, event).toContain(id);

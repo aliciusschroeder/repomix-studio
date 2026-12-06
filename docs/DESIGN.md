@@ -478,10 +478,16 @@ three become tabs.
 ## 7. Working rules
 
 - Own only the directories assigned to you. Do not edit `package.json`, `package.nls.json`, `esbuild.mjs`,
-  `tsconfig*.json`, `biome.json`, `vitest.config.mts` or this document. `src/shared/` may only be changed
-  additively (new exports, new optional fields) and every such change must be listed in your report.
-- TypeScript strict, no `any` without a comment that says why. Format with
-  `npx biome check --write <your paths>`. Type-check with `npx tsc -p src/<area> --noEmit`.
+  `tsconfig*.json`, `.oxlintrc.json`, `.oxfmtrc.json`, `vitest.config.mts` or this document. `src/shared/` may
+  only be changed additively (new exports, new optional fields) and every such change must be listed in your report.
+- TypeScript strict with `noUncheckedIndexedAccess`, no `any` without a comment that says why. Format with
+  `npx oxfmt <your paths>`, lint with `npx oxlint <your paths>`. Type-check with `npx tsc -p src/<area> --noEmit`.
+  Suppress a lint finding only with `// oxlint-disable-next-line <rule> -- <reason>`.
+- `tsc` is the only type gate. Oxlint's type-aware rules run on tsrs (a release candidate, based on TypeScript
+  7.1 while the repository compiles with 7.0) as a trial from 6 to 20 December 2026. Keep tsrs if every
+  type-aware finding is a real problem or a deliberate exception. If it reports errors on code `tsc` accepts,
+  first try `oxlint-tsgolint` in place of `tsrs`, then set `options.typeAware` to `false` in `.oxlintrc.json`.
+  A file outside every `tsconfig.json` is checked with default compiler options, so give new code folders one.
 - Tests: vitest, in `test/unit/<area>/`. Run only your own: `npx vitest run test/unit/<area>`.
 - Build only your bundle: `node esbuild.mjs --only=engine` (or `host`, `webview`). Harness:
   `node esbuild.mjs --harness --outdir=<your own folder>`.

@@ -79,7 +79,9 @@ function LargestRow({ item, total, max, active }: { item: Item; total: number; m
           icon="eye-closed"
           label="Exclude"
           tabIndex={tab}
-          onClick={(e) => toggleEntry(store, item.path, item.isDir, false, anchorOf(e.currentTarget.closest('li')))}
+          onClick={(e) =>
+            void toggleEntry(store, item.path, item.isDir, false, anchorOf(e.currentTarget.closest('li')))
+          }
         />
         <IconButton
           icon={compressed ? 'unfold' : 'fold'}
@@ -149,7 +151,7 @@ export function Largest() {
             label={mode === 'files' ? 'Largest files' : 'Largest folders'}
             keyOf={(it) => it.path}
             onActivate={(it) => revealInTree(store, it.path)}
-            onDelete={(it, row) => toggleEntry(store, it.path, it.isDir, false, anchorOf(row))}
+            onDelete={(it, row) => void toggleEntry(store, it.path, it.isDir, false, anchorOf(row))}
             render={(it, active) => <LargestRow item={it} total={weights.total} max={max} active={active} />}
           />
           {more > 0 && (

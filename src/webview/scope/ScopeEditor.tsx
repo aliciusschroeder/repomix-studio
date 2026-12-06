@@ -233,7 +233,7 @@ function useReveal(store: Store, setTab: (t: Tab) => void) {
 
 export function ScopeEditor() {
   const store = useStore();
-  const state = store.state.value as StudioState | undefined;
+  const state = store.state.value;
   const rootRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1200);
   const editorUi = store.ui.value.editor;
@@ -256,6 +256,7 @@ export function ScopeEditor() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the root mounts once state arrives; only that needs a new observer
   }, [!!state]);
 
   if (!state) return null;
@@ -348,7 +349,7 @@ export function ScopeEditor() {
             e.preventDefault();
             const next = tabs[(i + step + tabs.length) % tabs.length] as (typeof tabs)[number];
             setTab(next.id);
-            (e.currentTarget.querySelector(`[data-tab="${next.id}"]`) as HTMLElement | null)?.focus();
+            e.currentTarget.querySelector<HTMLElement>(`[data-tab="${next.id}"]`)?.focus();
           }}
         >
           {tabs.map((t) => (

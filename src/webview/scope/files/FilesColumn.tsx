@@ -66,7 +66,7 @@ function Toolbar() {
                   tree.persist();
                 } else if (e.key === 'ArrowDown') {
                   e.preventDefault();
-                  (document.querySelector('.rs-trow[tabindex="0"]') as HTMLElement | null)?.focus();
+                  document.querySelector<HTMLElement>('.rs-trow[tabindex="0"]')?.focus();
                 }
               }}
               onBlur={() => tree.persist()}

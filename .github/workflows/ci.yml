@@ -23,8 +23,8 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: npm run typecheck
-      # Biome checks lint and formatting in one pass; replaced by Oxlint and Oxfmt later.
       - run: npm run lint
+      - run: npm run format:check
       - name: Generated schema is committed and current
         run: npm run schema && git diff --exit-code -- schemas/
 

@@ -47,7 +47,7 @@ function webviewContext(arg: unknown): WebviewContext {
 
 /** Explorer commands get the clicked resource and the selection; from the palette, the active editor's file. */
 function explorerTargets(uri: unknown, uris: unknown): vscode.Uri[] {
-  if (Array.isArray(uris) && uris.length > 0 && uris.every((u) => u instanceof vscode.Uri)) return uris as vscode.Uri[];
+  if (Array.isArray(uris) && uris.length > 0 && uris.every((u) => u instanceof vscode.Uri)) return uris;
   if (uri instanceof vscode.Uri) return [uri];
   const active = vscode.window.activeTextEditor?.document.uri;
   return active?.scheme === 'file' ? [active] : [];

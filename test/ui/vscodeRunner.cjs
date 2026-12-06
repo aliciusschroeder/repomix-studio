@@ -10,7 +10,7 @@ const shot = (name) => {
   try {
     cp.execFileSync('import', ['-window', 'root', path.join(out, `${name}.png`)], { stdio: 'ignore' });
   } catch (error) {
-    fs.appendFileSync(path.join(out, 'errors.log'), `shot ${name}: ${error}\n`);
+    fs.appendFileSync(path.join(out, 'errors.log'), `shot ${name}: ${String(error)}\n`);
   }
 };
 

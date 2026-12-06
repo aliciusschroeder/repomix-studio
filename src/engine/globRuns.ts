@@ -18,7 +18,7 @@ export const isSkippedIgnorePattern = (pattern: string): boolean => pattern.star
 const toDeps = (view: FsView, globby: Globby): FileSearchDeps => ({
   stat: view.promises.stat,
   readdir: view.promises.readdir as (p: string) => Promise<string[]>,
-  readFile: view.promises.readFile as (p: string, encoding: string) => Promise<string>,
+  readFile: view.promises.readFile,
   realpath: view.promises.realpath,
   globby,
   checkDirectoryPermissions: readable,
@@ -115,7 +115,7 @@ export class GlobRunner {
     let captured: string[] = [];
     const view = this.snap.frozen(new Set());
     const globby: Globby = async (_patterns, options) => {
-      captured = (options.ignore as string[] | undefined) ?? [];
+      captured = options.ignore ?? [];
       return [];
     };
     const config: MergedConfig = { ...merged, output: { ...merged.output, includeEmptyDirectories: false } };
@@ -132,7 +132,7 @@ export class GlobRunner {
     const { rx, snap } = this;
     const view = snap.live;
     const globby: Globby = async (patterns, options: GlobbyOptions) => {
-      const ignore = (options.ignore as string[] | undefined) ?? [];
+      const ignore = options.ignore ?? [];
       const searchPatterns = [
         ...((options.ignoreFiles as string[] | undefined) ?? []),
         ...(options.gitignore ? ['**/.gitignore'] : []),

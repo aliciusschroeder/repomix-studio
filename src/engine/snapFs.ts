@@ -62,11 +62,11 @@ export interface FsView {
   lstatSync(p: string): StatLike;
   readFileSync(p: string, encoding?: string): string;
   promises: {
-    stat(p: string): Promise<StatLike>;
-    lstat(p: string): Promise<StatLike>;
-    readFile(p: string, encoding?: string): Promise<string>;
-    readdir(p: string, options?: ReaddirOptions): Promise<Ent[] | string[]>;
-    realpath(p: string): Promise<string>;
+    stat: (p: string) => Promise<StatLike>;
+    lstat: (p: string) => Promise<StatLike>;
+    readFile: (p: string, encoding?: string) => Promise<string>;
+    readdir: (p: string, options?: ReaddirOptions) => Promise<Ent[] | string[]>;
+    realpath: (p: string) => Promise<string>;
   };
 }
 
@@ -182,10 +182,10 @@ export class SnapFs {
       const abs = path.resolve(raw);
       const prefix = abs + path.sep;
       const drop = (key: string) => key === abs || key.startsWith(prefix);
-      for (const key of [...this.dirs.keys()]) if (drop(key)) this.dropListing(key);
+      for (const key of Array.from(this.dirs.keys())) if (drop(key)) this.dropListing(key);
       this.dropListing(path.dirname(abs));
       for (const map of [this.texts, this.realStats, this.fileStats] as Map<string, unknown>[]) {
-        for (const key of [...map.keys()]) if (drop(key)) map.delete(key);
+        for (const key of Array.from(map.keys())) if (drop(key)) map.delete(key);
       }
     }
     this.limitExceeded = false;
@@ -293,7 +293,7 @@ export class SnapFs {
    * cached listing, and only a folder that listing shows as an existing directory counts.
    */
   private recordFrontier(dir: string, frontier: Set<string>): void {
-    for (let child = dir, parent = path.dirname(dir); isInside(this.root, parent) && child !== parent; ) {
+    for (let child = dir, parent = path.dirname(dir); isInside(this.root, parent) && child !== parent;) {
       const listing = this.dirs.get(parent);
       if (listing) {
         if (listing.byName.get(path.basename(child))?.kind === KIND_DIR) frontier.add(child);

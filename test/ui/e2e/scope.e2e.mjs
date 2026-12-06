@@ -126,7 +126,7 @@ try {
   check(await testRule.evaluate((el) => el.classList.contains('is-off')), 'the rule reads as off');
   const offMeta = await until(async () => {
     const t = await testRule.locator('.rs-rmeta').textContent();
-    return /^Would /.test(t) && t;
+    return t?.startsWith('Would ') && t;
   }, 'an off rule says what switching it on would do');
   if (offMeta) check(true, `an off rule says what switching it on would do: ${offMeta}`);
 

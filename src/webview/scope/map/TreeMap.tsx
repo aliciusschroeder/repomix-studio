@@ -192,6 +192,7 @@ export function TreeMap({ zoom, onZoom }: TreeMapProps) {
     if (i < 0) i = 0;
     setActive(i);
     canvas.current?.querySelector<HTMLElement>(`[data-cell="${i}"]`)?.focus();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- pathOf is rebuilt every render from the universe the cells come from
   }, [cells]);
 
   useEffect(() => () => closeTip(), []);

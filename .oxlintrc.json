@@ -1,0 +1,44 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Setting plugins replaces the default set, so list every plugin wanted.
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],
+  "categories": { "correctness": "error" },
+  "options": { "typeAware": true },
+  "ignorePatterns": [
+    "dist/**",
+    "dist-harness*/**",
+    "out/**",
+    "coverage/**",
+    ".vscode-test/**",
+    "test/fixtures/**",
+    "schemas/upstream/**"
+  ],
+  "rules": {
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "warn",
+    // Type-aware rules beyond the correctness category, on trial with tsrs (see the exit rule in docs/DESIGN.md).
+    "typescript/no-misused-promises": "error",
+    // A `default` branch counts as handling the rest; a switch without one must list every case.
+    "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
+    "typescript/only-throw-error": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    // Vitest takes a failure message as the second argument to expect().
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+    // The parameterized and randomized tests pick the expectation per case on purpose.
+    "vitest/no-conditional-expect": "off",
+    // React Compiler rules. The webview is Preact without the compiler; they misread signal writes (`x.value = …`)
+    // and ref writes in handlers and effects as mutation during render.
+    "react/immutability": "off",
+    "react/refs": "off",
+    // The Biome config switched these off; they are on by default in Oxlint's correctness category.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-static-element-interactions": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+    "jsx-a11y/interactive-supports-focus": "off",
+    // Biome had no equivalent on. Lists, groups and the treemap are composite widgets: the container handles the
+    // arrow keys and moves a roving tabindex across its items.
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/no-noninteractive-tabindex": "off"
+  }
+}

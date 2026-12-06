@@ -141,6 +141,7 @@ export function getTreeState(store: Store): TreeState {
     if (!agg || !m || !current) return undefined;
     const v = view.value;
     // The changed view depends on the baseline, which signals through its delta.
+    // oxlint-disable-next-line typescript/no-meaningless-void-operator -- reading the signal subscribes to it
     if (v === 'changed') void baseline.delta.value;
     return flatten(agg, current, {
       expanded: m.expanded,

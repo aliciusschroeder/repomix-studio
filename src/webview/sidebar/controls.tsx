@@ -23,7 +23,14 @@ export interface ControlProps {
   universe?: UniverseData;
 }
 
-const str = (v: unknown): string => (typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v));
+/** A setting value as text: primitives and arrays as String() shows them, objects as JSON, not "[object Object]". */
+export function str(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (v === undefined || v === null) return '';
+  if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+  if (Array.isArray(v)) return v.map(str).join(',');
+  return JSON.stringify(v) ?? '';
+}
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 
 export function SegmentedControl({ def, config, onCommit, labelId, inputId }: ControlProps) {

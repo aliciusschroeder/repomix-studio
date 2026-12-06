@@ -84,7 +84,7 @@ let generated: Schema;
 beforeAll(async () => {
   repomix.setLogLevel(-1);
   schema = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8')) as Schema;
-  generated = (await buildSchema()) as Schema;
+  generated = await buildSchema();
 });
 
 describe('generated schema', () => {
@@ -179,6 +179,7 @@ describe('generated schema', () => {
       { output: { splitOutput: 0 } },
       { tokenCount: { encoding: 'gpt2' } },
     ]) {
+      // oxlint-disable-next-line vitest/require-to-throw-message -- the message is Repomix's, not ours to pin
       expect(() => repomix.mergeConfigs(process.cwd(), bad as never, {})).toThrow();
     }
   });

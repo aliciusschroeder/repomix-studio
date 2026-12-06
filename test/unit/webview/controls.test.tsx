@@ -6,6 +6,7 @@ import type { RepomixConfig, StudioState } from '../../../src/shared/model';
 import type { WebToHost } from '../../../src/shared/protocol';
 import { App } from '../../../src/webview/App';
 import { baseState } from '../../../src/webview/harness/scenarios';
+import { str } from '../../../src/webview/sidebar/controls';
 import { createStore, type Store, type UiState } from '../../../src/webview/state/store';
 
 let root: HTMLElement;
@@ -306,5 +307,19 @@ describe('sidebar structure', () => {
     expect(root.textContent).toContain('3 unsaved changes');
     await click([...root.querySelectorAll('button')].find((b) => b.textContent === 'Save'));
     expect(sent.at(-1)).toEqual({ type: 'config', action: 'save' });
+  });
+});
+
+describe('str', () => {
+  it('shows primitives and arrays as String() does, and objects as JSON', () => {
+    expect(str('xml')).toBe('xml');
+    expect(str(undefined)).toBe('');
+    expect(str(null)).toBe('');
+    expect(str(3)).toBe('3');
+    expect(str(false)).toBe('false');
+    expect(str(10n)).toBe('10');
+    expect(str(['a', 'b', ['c', null]])).toBe('a,b,c,');
+    expect(str({ a: 1 })).toBe('{"a":1}');
+    expect(str(() => 1)).toBe('');
   });
 });

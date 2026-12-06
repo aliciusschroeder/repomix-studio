@@ -243,7 +243,7 @@ describe('pack runner', () => {
     expect(output).toBe('');
     const progress = messages.filter((m) => m.type === 'progress');
     expect(progress.length).toBeGreaterThan(0);
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: checking that ANSI escapes were stripped
+    // oxlint-disable-next-line no-control-regex -- checking that ANSI escapes were stripped
     expect(progress.some((m) => /\u001b\[/.test(m.message))).toBe(false);
     const done = messages.find((m) => m.type === 'done');
     if (done?.type !== 'done') throw new Error(JSON.stringify(messages.at(-1)));

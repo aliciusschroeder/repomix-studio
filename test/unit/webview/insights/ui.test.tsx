@@ -52,7 +52,7 @@ async function mount(node: ComponentChildren, patch?: (s: ReturnType<typeof base
 const q = <T extends Element = HTMLElement>(sel: string) => {
   const el = root.querySelector<T & Element>(sel);
   if (!el) throw new Error(`nothing matches ${sel}`);
-  return el as unknown as T;
+  return el;
 };
 const key = (el: Element, k: string) =>
   act(() => {
@@ -197,6 +197,7 @@ describe('Types, Processing, Changes and Notes', () => {
 
 describe('TreeMap', () => {
   it('lays out cells, zooms into folders, opens files, and keeps one tab stop', async () => {
+    // oxlint-disable-next-line typescript/unbound-method -- only put back on the prototype afterwards
     const original = HTMLElement.prototype.getBoundingClientRect;
     HTMLElement.prototype.getBoundingClientRect = () => ({
       x: 0,

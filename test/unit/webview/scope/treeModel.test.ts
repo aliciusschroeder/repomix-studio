@@ -64,7 +64,8 @@ describe('aggregates', () => {
   it('reports entries whose state changed between two passes', () => {
     const { universe, scope, tokens, s, agg, at } = setup();
     const flags = scope.flags.slice();
-    flags[at('src/a.ts')] |= R_CUSTOM;
+    const a = at('src/a.ts');
+    flags[a] = flags[a]! | R_CUSTOM;
     const next = computeAggregates(s, universe, { ...scope, rev: 2, flags }, tokens);
     const mask = changedEntries(agg, next!);
     expect(mask?.[at('src/a.ts')]).toBe(1);

@@ -61,7 +61,10 @@ describe('squarify', () => {
   }
 
   it('keeps aspect ratios reasonable for equal values', () => {
-    const out = squarify(new Array(16).fill(1), { x: 0, y: 0, w: 400, h: 400 });
+    const out = squarify(
+      Array.from({ length: 16 }, () => 1),
+      { x: 0, y: 0, w: 400, h: 400 },
+    );
     for (let i = 0; i < 16; i++) {
       const ratio = Math.max(out[i * 4 + 2]! / out[i * 4 + 3]!, out[i * 4 + 3]! / out[i * 4 + 2]!);
       expect(ratio).toBeLessThan(2.01);

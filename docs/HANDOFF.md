@@ -16,7 +16,7 @@ Everything is in this repository. Read `docs/DESIGN.md` first (behaviour, archit
   Processing, Changes, Notes; treemap), compact scope lists in the sidebar.
 - **Packaging**: `npm run package` builds an 8.4 MB VSIX (774 files; `.vscodeignore` prunes node_modules).
   `scripts/verify-vsix.mjs` and `scripts/smoke-vscode.mjs` both pass on it.
-- Checks that pass: `npm run typecheck`, `npm run lint`, `npm test` (678 unit tests),
+- Checks that pass: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (678 unit tests),
   `xvfb-run -a npx vscode-test` (26 integration tests, each on the minimum VS Code version from `engines.vscode`
   and on stable), `test/ui/e2e/scope.e2e.mjs`,
   `test/ui/e2e/flows.e2e.mjs` (tooltips, native diff, native context menu, clipboard pack) in the real editor.

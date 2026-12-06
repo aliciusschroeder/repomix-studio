@@ -175,8 +175,9 @@ export class Metrics {
     const worker = this.ensureWorker();
     const id = this.nextId++;
     return new Promise<T>((resolve, reject) => {
-      this.calls.set(id, { resolve: resolve as (v: unknown) => void, reject });
-      worker.postMessage({ ...request, id } as WorkerRequest);
+      this.calls.set(id, { resolve, reject });
+      const message: WorkerRequest = { ...request, id };
+      worker.postMessage(message);
     });
   }
 
@@ -459,7 +460,7 @@ export class Metrics {
   }
 
   private checkMeasures(): void {
-    for (const m of [...this.measures.values()]) {
+    for (const m of Array.from(this.measures.values())) {
       if (m.gen !== this.gen) continue;
       const report = this.measureReport(m, 'measuring');
       if (report.progress && report.progress.done === report.progress.total) {

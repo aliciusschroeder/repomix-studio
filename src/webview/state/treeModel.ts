@@ -64,6 +64,7 @@ export function buildStructure(universe: UniverseData): TreeStructure {
   const depth = new Uint16Array(n);
   const end = new Int32Array(n);
   const nameStart = new Int32Array(n);
+  // oxlint-disable-next-line unicorn/no-new-array -- pre-sized on purpose, filled by index below
   const lowerNames: string[] = new Array(n);
   const stack = new Int32Array(Math.max(1, n));
   let top = 0;
@@ -268,7 +269,7 @@ export function computeAggregates(
 /** Children of a folder (slot n = root) in the requested order. */
 export function orderedChildren(agg: TreeAggregates, slot: number, sort: TreeSort): Int32Array {
   const s = agg.structure;
-  const list = s.children.subarray(s.childStart[slot] as number, s.childStart[slot + 1] as number);
+  const list = s.children.subarray(s.childStart[slot], s.childStart[slot + 1]);
   if (sort === 'name' || list.length < 2) return list;
   let cached = agg.tokenOrder.get(slot);
   if (!cached) {
@@ -424,6 +425,7 @@ export function flatten(agg: TreeAggregates, scope: ScopeData, opts: FlattenOpti
 
   // Iterative depth-first walk; one frame per open folder: its child list and a cursor.
   const depthCap = s.maxDepth + 2;
+  // oxlint-disable-next-line unicorn/no-new-array -- pre-sized on purpose, filled by index below
   const lists: Int32Array[] = new Array(depthCap);
   const cursor = new Int32Array(depthCap);
   const seen = new Int32Array(depthCap);
@@ -450,7 +452,7 @@ export function flatten(agg: TreeAggregates, scope: ScopeData, opts: FlattenOpti
     if (narrowed && !(keep as Uint8Array)[i]) continue;
     seen[frame] = (seen[frame] as number) + 1;
     rows[length] = i;
-    pos[length] = seen[frame] as number;
+    pos[length] = seen[frame];
     size[length] = total[frame] as number;
     const opened = isOpen(i);
     open[length] = opened ? ROW_OPEN : canOpen(i) ? ROW_CLOSED : ROW_LEAF;
