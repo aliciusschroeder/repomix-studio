@@ -544,7 +544,7 @@ try {
       'readme.md',
       'changelog.md',
       'LICENSE.txt',
-      'dist/extension.js',
+      'dist/extension.mjs',
       'dist/engine.mjs',
       'dist/metricsWorker.mjs',
       'dist/webview.js',

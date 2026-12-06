@@ -24,7 +24,7 @@ contracts live in `src/shared/` (`model.ts`, `protocol.ts`, `engineProtocol.ts`,
 ## 2. Architecture
 
 ```
-extension host (dist/extension.js, CJS)            webviews (dist/webview.js + .css)
+extension host (dist/extension.mjs, ESM)          webviews (dist/webview.js + .css)
   Studio controller ── state ───────────────────────▶ sidebar view  (repomixStudio.panel)
   ConfigStore (jsonc edits, undo, session changes)  ▶ Scope Editor tab (repomixStudio.scopeEditor)
   EngineClient ──IPC──▶ engine process (dist/engine.mjs, ESM, forked with ELECTRON_RUN_AS_NODE)
