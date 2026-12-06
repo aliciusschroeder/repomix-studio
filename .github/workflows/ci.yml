@@ -38,8 +38,8 @@ jobs:
           - os: ubuntu-latest
             node: '24'
     runs-on: ${{ matrix.os }}
-    # Windows and macOS report but do not fail the run until the suite passes there (issue #3).
-    continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
+    # Windows reports but does not fail the run until the suite passes there (issue #3).
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
