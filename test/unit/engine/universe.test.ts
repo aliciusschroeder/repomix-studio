@@ -31,10 +31,12 @@ beforeAll(() => {
     'link.ts': { link: 'a/x.ts' },
   });
   try {
-    execFileSync('mkfifo', [path.join(root, 'pipe')]);
-    fifo = true;
+    const pipe = path.join(root, 'pipe');
+    execFileSync('mkfifo', [pipe]);
+    // On Windows, Git for Windows' MSYS mkfifo exits 0 but writes a `pipe.lnk` shortcut, not a FIFO.
+    fifo = fs.lstatSync(pipe).isFIFO();
   } catch {
-    // No mkfifo on this platform; the special-file check is skipped.
+    // No mkfifo (or no FIFO support) on this platform; the special-file check is skipped.
   }
 });
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
