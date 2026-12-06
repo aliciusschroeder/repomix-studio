@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    # Same window as min-release-age=7 in .npmrc, which Dependabot also reads and passes on to npm, so transitive
+    # dependencies are held back too. Security updates skip the window on purpose.
+    cooldown: { default-days: 7 }
+    groups:
+      # Repomix is deliberately not grouped: its bump arrives alone, and the drift tests report what changed.
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    # `/` alone covers only .github/workflows; the composite actions need their own entry.
+    directories: ['/', '/.github/actions/*']
+    schedule: { interval: weekly }
+    groups:
+      actions:
+        patterns: ['*']

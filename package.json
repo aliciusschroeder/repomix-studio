@@ -17,6 +17,11 @@
     "vscode": "^1.105.0",
     "node": ">=22"
   },
+  "packageManager": "npm@12.2.3",
+  "devEngines": {
+    "runtime": { "name": "node", "version": "^22.22.2 || ^24.15.0 || >=26.0.0", "onFail": "error" },
+    "packageManager": { "name": "npm", "version": "^12.2.3", "onFail": "error" }
+  },
   "categories": [
     "Other",
     "Machine Learning",
@@ -533,5 +538,10 @@
     "preact": "11.2.0",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@vscode/vsce-sign@2.1.0": true,
+    "fsevents": false
   }
 }
