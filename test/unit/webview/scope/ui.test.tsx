@@ -152,6 +152,37 @@ describe('rule rows', () => {
     expect(lastOf('rule.fix')).toEqual({ type: 'rule.fix', id: rule.id, hintCode: 'root-only' });
   });
 
+  it('dismisses a hint on one rule', async () => {
+    await mount();
+    const input = q<HTMLInputElement>('.rs-radd-input[data-list="ignore"]');
+    await act(() => {
+      input.value = 'docs';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await key(input, 'Enter');
+    await wait();
+    const rule = store.state.value!.rules.find((r) => r.pattern === 'docs')!;
+    const dismiss = q(`[data-rule="${rule.id}"] [data-hint="root-only"] .rs-hint-dismiss`);
+    expect(dismiss.getAttribute('aria-label')).toBe('Dismiss this hint');
+    await act(() => dismiss.click());
+    expect(lastOf('hint.dismiss')).toEqual({ type: 'hint.dismiss', id: rule.id, hintCode: 'root-only' });
+    await wait();
+    expect(root.querySelector(`[data-rule="${rule.id}"] [data-hint="root-only"]`)).toBeNull();
+  });
+
+  it('leaves out hidden kinds of hints while typing', async () => {
+    await mount();
+    const state = store.state.value!;
+    store.state.value = { ...state, prefs: { ...state.prefs, hiddenHints: ['root-only'] } };
+    const input = q<HTMLInputElement>('.rs-radd-input[data-list="ignore"]');
+    await act(() => {
+      input.value = 'docs';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await wait();
+    expect(root.querySelector('[data-hint="root-only"]')).toBeNull();
+  });
+
   it('hovering a rule lights the rows it matches', async () => {
     await mount();
     const rule = store.state.value!.rules.find((r) => r.list === 'ignore')!;

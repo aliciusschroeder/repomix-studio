@@ -109,6 +109,7 @@ export function validateMessage(raw: unknown): WebToHost | undefined {
         return isStr(m.id, 64);
       case 'rule.move':
         return isStr(m.id, 64) && isInt(m.toIndex);
+      case 'hint.dismiss':
       case 'rule.fix':
         return isStr(m.id, 64) && isStr(m.hintCode, 64);
       case 'source.toggle':

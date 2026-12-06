@@ -113,6 +113,8 @@ export type WebToHost =
   | { type: 'rule.remove'; id: string }
   | { type: 'rule.move'; id: string; toIndex: number }
   | { type: 'rule.fix'; id: string; hintCode: string }
+  /** Hides one hint on one rule (kept per workspace on this machine). */
+  | { type: 'hint.dismiss'; id: string; hintCode: string }
   | { type: 'source.toggle'; id: SourceId; enabled: boolean }
   /** Tick or untick a row in the tree. The host applies the obvious change or answers with an `explain`. */
   | { type: 'tree.toggle'; reqId: number; path: string; isDir: boolean; include: boolean }

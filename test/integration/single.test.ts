@@ -118,6 +118,34 @@ suite('Workspace with repomix.config.json', () => {
     assert.equal(api.state().rules[0]?.id, rule.id);
   });
 
+  test('hints can be dismissed on one rule, brought back, and hidden by kind', async () => {
+    await api.send({ type: 'rule.add', list: 'include', pattern: '*.md' });
+    const hintsOf = () =>
+      api
+        .state()
+        .rules.find((r) => r.pattern === '*.md')
+        ?.hints.map((h) => h.code);
+    const rule = api.state().rules.find((r) => r.pattern === '*.md');
+    assert.ok(rule);
+    assert.deepEqual(hintsOf(), ['root-only']);
+    try {
+      await api.send({ type: 'hint.dismiss', id: rule.id, hintCode: 'root-only' });
+      assert.deepEqual(hintsOf(), []);
+      assert.match(readText(configFile), /"\*\.md"/, 'dismissing leaves the config alone');
+
+      await vscode.commands.executeCommand('repomixStudio.showDismissedHints');
+      assert.deepEqual(hintsOf(), ['root-only']);
+
+      await setSetting('scope.hiddenHints', ['root-only']);
+      assert.deepEqual(hintsOf(), []);
+      assert.deepEqual(api.state().prefs.hiddenHints, ['root-only']);
+    } finally {
+      await setSetting('scope.hiddenHints', undefined);
+      await api.send({ type: 'config', action: 'undo' });
+    }
+    assert.equal(readText(configFile), original);
+  });
+
   test('a tree tick applies the primary action and can be undone', async () => {
     await api.send({ type: 'tree.toggle', reqId: 7, path: 'src/a.ts', isDir: false, include: false });
     assert.deepEqual(api.state().config.ignore?.customPatterns, ['src/a.ts']);

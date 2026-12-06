@@ -53,6 +53,13 @@ describe('readSettings', () => {
     expect(settings.animations).toBe(true);
   });
 
+  it('keeps only known hint codes in scope.hiddenHints, in declared order', () => {
+    expect(readSettings(() => undefined).hiddenHints).toEqual([]);
+    expect(readSettings((key) => (key === 'scope.hiddenHints' ? 'root-only' : undefined)).hiddenHints).toEqual([]);
+    const values: Record<string, unknown> = { 'scope.hiddenHints': ['duplicate', 'nope', 'root-only', 7] };
+    expect(readSettings((key) => values[key]).hiddenHints).toEqual(['root-only', 'duplicate']);
+  });
+
   it('derives UI prefs and engine options', () => {
     const settings = readSettings(
       (key) =>
@@ -69,6 +76,7 @@ describe('readSettings', () => {
       excludeTarget: 'customPatterns',
       measure: 'onDemand',
       packMode: 'file',
+      hiddenHints: [],
     });
     expect(engineOptionsOf(settings)).toEqual({
       maxFiles: 50000,

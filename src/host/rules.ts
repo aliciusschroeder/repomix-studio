@@ -3,7 +3,7 @@
 // in line with the config and turns rule operations into config operations. Pure: no `vscode` import.
 import { effectiveAt, getAt } from '../shared/configOps';
 import type { EngineRule } from '../shared/engineProtocol';
-import type { FileLevel, OutputPattern, RepomixConfig, Rule, RuleList } from '../shared/model';
+import type { FileLevel, OutputPattern, PatternHint, RepomixConfig, Rule, RuleList } from '../shared/model';
 import { lintPattern, splitPatternList } from '../shared/patterns';
 import type { ConfigOp } from './configEdit';
 import type { Translate } from './l10n';
@@ -174,18 +174,37 @@ const hintsFor = (list: RuleList, entry: RuleEntry, entries: RuleEntry[], config
     useDefaultPatterns: useDefaults(config),
   });
 
+/** Which hints of a rule the UI shows; by default all of them. */
+export type HintFilter = (hints: PatternHint[], list: RuleList, pattern: string) => PatternHint[];
+
 /** `Rule[]` for the UI, in display order: include, ignore, then detail levels. */
-export function deriveRules(memory: RuleMemory, config: RepomixConfig): Rule[] {
+export function deriveRules(memory: RuleMemory, config: RepomixConfig, filter?: HintFilter): Rule[] {
   return RULE_LISTS.flatMap((list) =>
-    memory[list].map((entry) => ({
-      id: entry.id,
-      list,
-      pattern: entry.pattern,
-      enabled: entry.enabled,
-      ...(list === 'level' ? { level: entry.level ?? 'full' } : {}),
-      hints: hintsFor(list, entry, memory[list], config),
-    })),
+    memory[list].map((entry) => {
+      const hints = hintsFor(list, entry, memory[list], config);
+      return {
+        id: entry.id,
+        list,
+        pattern: entry.pattern,
+        enabled: entry.enabled,
+        ...(list === 'level' ? { level: entry.level ?? 'full' } : {}),
+        hints: filter ? filter(hints, list, entry.pattern) : hints,
+      };
+    }),
   );
+}
+
+/** The rule's current hint with this code, dismissed or hidden ones included. */
+export function ruleHint(
+  memory: RuleMemory,
+  config: RepomixConfig,
+  id: string,
+  code: string,
+): { list: RuleList; pattern: string; hint: PatternHint } | undefined {
+  const found = findRule(memory, id);
+  if (!found) return undefined;
+  const hint = hintsFor(found.list, found.entry, memory[found.list], config).find((h) => h.code === code);
+  return hint && { list: found.list, pattern: found.entry.pattern, hint };
 }
 
 export const toEngineRules = (memory: RuleMemory): EngineRule[] =>

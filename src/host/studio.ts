@@ -13,11 +13,19 @@ import type {
   StudioState,
   TransformId,
 } from '../shared/model';
+import { withoutHidden } from '../shared/patterns';
 import type { HostToWeb, OpenTarget, Toast, WebToHost } from '../shared/protocol';
 import { type ConfigSnapshot, ConfigStore } from './configStore';
 import { readOptional, showFile } from './editors';
 import type { EngineLike } from './engineClient';
 import { EngineSession } from './engineSession';
+import {
+  DismissalCounter,
+  dismissalKey,
+  OFFER_AFTER_DISMISSALS,
+  sanitizeDismissals,
+  undismissed,
+} from './hintDismissals';
 import type { Translate } from './l10n';
 import type { PackService } from './packService';
 import { ignoreFilePath, relativeInside, resolveInside } from './paths';
@@ -32,6 +40,7 @@ import {
   emptyMemory,
   findRule,
   type RuleMemory,
+  ruleHint,
   type RuleOp,
   reconcile,
   sanitizeMemory,
@@ -88,6 +97,9 @@ export interface StudioDeps {
   createEngine: () => EngineLike;
 }
 
+/** Workspace state key of the hints dismissed on single rules of a root. */
+const dismissedKey = (root: string) => `repomixStudio.dismissedHints:${root}`;
+
 const sameSnapshot = (a: Snapshot, b: Snapshot): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 const cloneMemory = (memory: RuleMemory): RuleMemory => JSON.parse(JSON.stringify(memory)) as RuleMemory;
@@ -97,6 +109,9 @@ export class Studio implements ViewSink, vscode.Disposable {
   private memory: RuleMemory = emptyMemory();
   /** Switched-off rules per root when they are not remembered in workspace state. */
   private readonly memoryByRoot = new Map<string, RuleMemory>();
+  /** `dismissalKey`s of hints dismissed on single rules of the current root. */
+  private dismissed = new Set<string>();
+  private readonly dismissals = new DismissalCounter();
   private watcher: RootWatcher | undefined;
   private watchingFiles = false;
 
@@ -190,6 +205,7 @@ export class Studio implements ViewSink, vscode.Disposable {
     if (!root) {
       this.store = undefined;
       this.memory = emptyMemory();
+      this.dismissed = new Set();
     } else {
       const store = new ConfigStore({
         root: root.path,
@@ -203,6 +219,7 @@ export class Studio implements ViewSink, vscode.Disposable {
       this.store = store;
       await store.load();
       this.memory = reconcile(this.loadMemory(root.path), store.effective);
+      this.dismissed = new Set(sanitizeDismissals(this.deps.context.workspaceState.get(dismissedKey(root.path))));
       this.watchRoot(root.path);
       this.deps.log.info(`Root: ${root.path}`);
     }
@@ -294,6 +311,65 @@ export class Studio implements ViewSink, vscode.Disposable {
     }
   }
 
+  // ───────────────────────────── Hints ─────────────────────────────
+
+  /** Hides one hint on one rule; after a few dismissals of the same kind, offers to hide that kind everywhere. */
+  private dismissHint(id: string, code: string): void {
+    const store = this.store;
+    const found = store && ruleHint(this.memory, store.effective, id, code);
+    if (!store || !found) return;
+    this.dismissed.add(dismissalKey(found.list, found.pattern, code));
+    void this.deps.context.workspaceState.update(dismissedKey(store.root), [...this.dismissed]);
+    this.pushState();
+    if (this.dismissals.record(store.root, code)) void this.offerToHideHints(code, found.hint.message);
+  }
+
+  private async offerToHideHints(code: string, message: string): Promise<void> {
+    const hide = t('Hide Everywhere');
+    const choice = await vscode.window.showInformationMessage(
+      t(
+        'You dismissed the hint "{0}" {1} times. Hide this kind of hint for every rule and project?',
+        message,
+        OFFER_AFTER_DISMISSALS,
+      ),
+      hide,
+      t('Keep Showing'),
+    );
+    if (choice === hide) await this.hideHintKind(code);
+  }
+
+  /** Adds a hint code to `repomixStudio.scope.hiddenHints`, where that setting is currently defined. */
+  async hideHintKind(code: string): Promise<void> {
+    const config = vscode.workspace.getConfiguration('repomixStudio');
+    const inspected = config.inspect<unknown>('scope.hiddenHints');
+    const inWorkspace = Array.isArray(inspected?.workspaceValue);
+    const current = inWorkspace ? inspected?.workspaceValue : inspected?.globalValue;
+    const codes = Array.isArray(current) ? current.filter((c): c is string => typeof c === 'string') : [];
+    if (codes.includes(code)) return;
+    await config.update(
+      'scope.hiddenHints',
+      [...codes, code],
+      inWorkspace ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global,
+    );
+    this.toast(t('This kind of hint is hidden now. The setting Hidden Hints brings it back.'), 'info');
+  }
+
+  /** Brings back every hint dismissed on a single rule of the current root. */
+  async showDismissedHints(): Promise<void> {
+    const root = this.store?.root;
+    const count = this.dismissed.size;
+    if (!root || count === 0) {
+      void vscode.window.showInformationMessage(t('No hints are dismissed in this folder.'));
+      return;
+    }
+    this.dismissed = new Set();
+    await this.deps.context.workspaceState.update(dismissedKey(root), undefined);
+    this.pushState();
+    void vscode.window.showInformationMessage(
+      count === 1 ? t('1 dismissed hint is shown again.') : t('{0} dismissed hints are shown again.', count),
+    );
+  }
+
   buildState(): StudioState {
     const settings = this.deps.settings.values;
     const store = this.store;
@@ -311,7 +387,9 @@ export class Studio implements ViewSink, vscode.Disposable {
       config,
       issues: this.session.issues,
       pending: store?.pending ?? { mode: settings.writeMode, count: 0 },
-      rules: deriveRules(this.memory, config),
+      rules: deriveRules(this.memory, config, (hints, list, pattern) =>
+        withoutHidden(undismissed(hints, list, pattern, this.dismissed), settings.hiddenHints),
+      ),
       sources: this.session.sources,
       history: historyStateOf(this.undoStack, this.redoStack),
       engine: this.session.status,
@@ -438,6 +516,9 @@ export class Studio implements ViewSink, vscode.Disposable {
         return;
       case 'rule.fix':
         await this.ruleEdit({ op: 'fix', id: m.id, hintCode: m.hintCode }, 'panel');
+        return;
+      case 'hint.dismiss':
+        this.dismissHint(m.id, m.hintCode);
         return;
       case 'source.toggle':
         await this.toggleSource(m.id, m.enabled);

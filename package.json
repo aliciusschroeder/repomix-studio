@@ -120,6 +120,7 @@
       { "command": "repomixStudio.openSettings", "title": "%cmd.openSettings%", "category": "Repomix Studio", "icon": "$(settings-gear)" },
       { "command": "repomixStudio.showLog", "title": "%cmd.showLog%", "category": "Repomix Studio", "icon": "$(output)" },
       { "command": "repomixStudio.restartEngine", "title": "%cmd.restartEngine%", "category": "Repomix Studio", "icon": "$(debug-restart)" },
+      { "command": "repomixStudio.showDismissedHints", "title": "%cmd.showDismissedHints%", "category": "Repomix Studio", "icon": "$(eye)" },
       { "command": "repomixStudio.ctx.open", "title": "%ctx.open%" },
       { "command": "repomixStudio.ctx.openToSide", "title": "%ctx.openToSide%" },
       { "command": "repomixStudio.ctx.revealInExplorer", "title": "%ctx.revealInExplorer%" },
@@ -200,6 +201,7 @@
         { "command": "repomixStudio.packInTerminal", "when": "isWorkspaceTrusted" },
         { "command": "repomixStudio.openOutput", "when": "repomixStudio.hasOutput" },
         { "command": "repomixStudio.copyOutput", "when": "repomixStudio.hasOutput" },
+        { "command": "repomixStudio.showDismissedHints", "when": "repomixStudio.active" },
         { "command": "repomixStudio.useFolderAsRoot", "when": "false" },
         { "command": "repomixStudio.ctx.open", "when": "false" },
         { "command": "repomixStudio.ctx.openToSide", "when": "false" },
@@ -294,23 +296,35 @@
             "order": 4,
             "markdownDescription": "%cfg.scope.openFileOnClick%"
           },
+          "repomixStudio.scope.hiddenHints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["root-only", "whitespace", "comma", "leading-slash", "dot-slash", "parent-dir", "backslash", "include-negation", "literal-brackets", "negation-unsupported", "covered-by-defaults", "control-file", "level-negation", "folder-needs-glob", "duplicate"],
+              "enumDescriptions": ["%cfg.scope.hiddenHints.root-only%", "%cfg.scope.hiddenHints.whitespace%", "%cfg.scope.hiddenHints.comma%", "%cfg.scope.hiddenHints.leading-slash%", "%cfg.scope.hiddenHints.dot-slash%", "%cfg.scope.hiddenHints.parent-dir%", "%cfg.scope.hiddenHints.backslash%", "%cfg.scope.hiddenHints.include-negation%", "%cfg.scope.hiddenHints.literal-brackets%", "%cfg.scope.hiddenHints.negation-unsupported%", "%cfg.scope.hiddenHints.covered-by-defaults%", "%cfg.scope.hiddenHints.control-file%", "%cfg.scope.hiddenHints.level-negation%", "%cfg.scope.hiddenHints.folder-needs-glob%", "%cfg.scope.hiddenHints.duplicate%"]
+            },
+            "uniqueItems": true,
+            "default": [],
+            "order": 5,
+            "markdownDescription": "%cfg.scope.hiddenHints%"
+          },
           "repomixStudio.scan.watchFiles": {
             "type": "boolean",
             "default": true,
-            "order": 5,
+            "order": 6,
             "markdownDescription": "%cfg.scan.watchFiles%"
           },
           "repomixStudio.scan.onStartup": {
             "type": "boolean",
             "default": false,
-            "order": 6,
+            "order": 7,
             "markdownDescription": "%cfg.scan.onStartup%"
           },
           "repomixStudio.scan.maxFiles": {
             "type": "number",
             "default": 50000,
             "minimum": 1000,
-            "order": 7,
+            "order": 8,
             "markdownDescription": "%cfg.scan.maxFiles%"
           }
         }

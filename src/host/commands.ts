@@ -138,6 +138,7 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable[] {
     ),
     command('repomixStudio.showLog', () => log.show(true)),
     command('repomixStudio.restartEngine', () => studio.restartEngine()),
+    command('repomixStudio.showDismissedHints', () => studio.showDismissedHints()),
 
     command(
       'repomixStudio.ctx.open',
