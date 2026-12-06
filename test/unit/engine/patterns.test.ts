@@ -106,19 +106,36 @@ describe('ignorePatternFor', () => {
 // Detail-level patterns reuse the ignore escapes but are matched with minimatch (Repomix's `resolveFileLevel`
 // and the engine's level matcher), not globby, so they get their own round trip.
 describe('levelPatternFor', () => {
-  it.each(TARGETS)('%s', async (target, isDir) => {
+  const levelRun = async (target: string, isDir: boolean) => {
     const pattern = levelPatternFor(target, isDir);
     const config = { ignore: ALL_OFF, output: { patterns: [{ pattern, compress: true }] } };
     const p = await pipeline(root, config);
     const ev = await evaluate(p, config);
     const files = Object.keys(TREE).sort();
+    const engine = setPaths(p.universe, ev.ruleSets.l0?.match ?? new Uint8Array()).filter((f) => files.includes(f));
+    const rx = await repomix();
+    const real = files.filter((f) => rx.resolveFileLevel(f, config.output) === 'compress');
+    return { pattern, files, engine, real };
+  };
+
+  // Repomix turns every `\` in a file path into `/` before matching a level, so no pattern reaches a file whose
+  // name contains a backslash (possible on POSIX only); see the last test.
+  it.each(TARGETS.filter(([t]) => !t.includes('\\')))('%s', async (target, isDir) => {
+    const { pattern, files, engine, real } = await levelRun(target, isDir);
     const expected = selection(files, target, isDir);
     expect(expected.length).toBeGreaterThan(0);
-    const engine = setPaths(p.universe, ev.ruleSets.l0?.match ?? new Uint8Array()).filter((f) => files.includes(f));
     expect(engine, pattern).toEqual(expected);
-    const rx = await repomix();
-    expect(files.filter((f) => rx.resolveFileLevel(f, config.output) === 'compress')).toEqual(expected);
+    expect(real, pattern).toEqual(expected);
   });
+
+  it.runIf(isPortableName('back\\slash.ts'))(
+    'backslash names: the builder pattern does not match, in Repomix and in the engine alike',
+    async () => {
+      const { engine, real } = await levelRun('back\\slash.ts', false);
+      expect(real).toEqual([]);
+      expect(engine).toEqual(real);
+    },
+  );
 });
 
 describe('includePatternFor', () => {
