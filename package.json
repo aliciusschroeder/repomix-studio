@@ -505,7 +505,7 @@
     "build:prod": "node esbuild.mjs --production",
     "watch": "node esbuild.mjs --watch",
     "harness": "node esbuild.mjs --harness",
-    "typecheck": "tsc -p src/host --noEmit && tsc -p src/engine --noEmit && tsc -p src/webview --noEmit && tsc -p test --noEmit",
+    "typecheck": "tsc -p . --noEmit && tsc -p src/host --noEmit && tsc -p src/engine --noEmit && tsc -p src/webview --noEmit && tsc -p test --noEmit",
     "lint": "oxlint --report-unused-disable-directives",
     "format": "oxfmt src test scripts",
     "format:check": "oxfmt --check src test scripts",
