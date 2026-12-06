@@ -9,6 +9,8 @@
 .github/**
 .gitignore
 .gitattributes
+.npmrc
+.nvmrc
 src/**
 test/**
 docs/**
