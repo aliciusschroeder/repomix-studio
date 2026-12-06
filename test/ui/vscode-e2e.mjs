@@ -2,15 +2,23 @@
 // webviews. Used for end-to-end checks and real screenshots.
 //
 //   xvfb-run -a -s "-screen 0 1600x1000x24" node test/ui/<script>.mjs
+//
+// VS Code comes from `.vscode-test/` and is downloaded on first use: `stable` unless RS_VSCODE names a version.
 import { spawn } from 'node:child_process';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { downloadAndUnzipVSCode } from '@vscode/test-electron';
 import { chromium } from 'playwright-core';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, '../..');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Path of the VS Code executable for this platform, downloaded into `.vscode-test/` when missing. */
+export function vscodeExecutable(version = process.env.RS_VSCODE || 'stable') {
+  return downloadAndUnzipVSCode({ version, cachePath: path.join(repo, '.vscode-test') });
+}
 
 /**
  * Starts VS Code with the extension loaded from the repository.
@@ -51,7 +59,7 @@ export async function launch({
     }),
   );
   const child = spawn(
-    path.join(repo, '.vscode-test/vscode-linux-x64-1.146.0/code'),
+    await vscodeExecutable(),
     [
       workspace,
       `--extensionDevelopmentPath=${repo}`,

@@ -17,14 +17,18 @@ Everything is in this repository. Read `docs/DESIGN.md` first (behaviour, archit
 - **Packaging**: `npm run package` builds an 8.4 MB VSIX (774 files; `.vscodeignore` prunes node_modules).
   `scripts/verify-vsix.mjs` and `scripts/smoke-vscode.mjs` both pass on it.
 - Checks that pass: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (678 unit tests),
-  `xvfb-run -a npx vscode-test` (26 integration tests in VS Code 1.146), `test/ui/e2e/scope.e2e.mjs`,
+  `xvfb-run -a npx vscode-test` (26 integration tests, each on the minimum VS Code version from `engines.vscode`
+  and on stable), `test/ui/e2e/scope.e2e.mjs`,
   `test/ui/e2e/flows.e2e.mjs` (tooltips, native diff, native context menu, clipboard pack) in the real editor.
 
 ## How to work here
 - `npm ci`, then `node esbuild.mjs` (or `--only=host|engine|webview`, `--harness --outdir=<dir>`).
-- Real VS Code tests need a VS Code download in `.vscode-test/` (`@vscode/test-electron` fetches 1.146.0;
-  scripts hard-code `.vscode-test/vscode-linux-x64-1.146.0`). Run under
-  `xvfb-run -a -s "-screen 0 1600x1000x24"`; as root add `--no-sandbox` (scripts do).
+- Real VS Code tests download VS Code into `.vscode-test/` on first use (`@vscode/test-electron`). The
+  integration tests fetch the minimum and stable; the smoke, end-to-end and screenshot scripts fetch stable
+  (`--vscode=<version>` for the smoke script, `RS_VSCODE=<version>` for `test/ui`). Run one integration
+  configuration with `npx vscode-test --label single@stable`. On Linux run under
+  `xvfb-run -a -s "-screen 0 1600x1000x24"`; as root add `--no-sandbox` (scripts do). Windows has no virtual
+  display, so there every configuration opens a visible VS Code window; prefer CI or WSL for full runs.
   **Profile/user-data paths must be short** (VS Code socket path limit 107 chars); integration tests take
   `REPOMIX_STUDIO_TEST_DIR=<short dir>`.
 - E2E scripts take `--source=<a repo folder with a repomix.config.json> --work=<dir> --profile=<short dir>`.
@@ -48,7 +52,9 @@ Everything is in this repository. Read `docs/DESIGN.md` first (behaviour, archit
    after insight actions; drag-and-drop rule reorder is untested (Alt+Up/Down is tested); explain details for
    default patterns and `.git/info/exclude` are found with picomatch (labels only); `input.processors` are not
    applied to preview token counts; names containing a backslash cannot be re-included via `.repomixignore`.
-5. Windows and macOS are unverified (Linux only). Path code uses `path`/`path.posix` throughout.
+5. Platforms: verified by hand on Linux, Windows and a WSL (Ubuntu 24) remote window. CI runs the unit suite
+   on Linux, Windows and macOS; integration tests run in CI on Linux only. The integration suite also passes
+   on Windows when run locally (VS Code 1.105.0 and 1.149.0). macOS has no manual test yet.
 6. Before publishing: confirm `publisher` (`aliciusschroeder` is an assumption), LICENSE copyright holder,
    Marketplace needs public image URLs (`--no-rewrite-relative-links` keeps README images relative, fine for a
    VSIX install), publish to Open VSX as well.

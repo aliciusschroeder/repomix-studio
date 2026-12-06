@@ -505,7 +505,7 @@
     "build:prod": "node esbuild.mjs --production",
     "watch": "node esbuild.mjs --watch",
     "harness": "node esbuild.mjs --harness",
-    "typecheck": "tsc -p . --noEmit && tsc -p src/host --noEmit && tsc -p src/engine --noEmit && tsc -p src/webview --noEmit && tsc -p test --noEmit",
+    "typecheck": "tsc -p . --noEmit && tsc -p src/host --noEmit && tsc -p src/engine --noEmit && tsc -p src/webview --noEmit && tsc -p test --noEmit && tsc -p test/integration --noEmit",
     "lint": "oxlint --report-unused-disable-directives",
     "format": "oxfmt src test scripts",
     "format:check": "oxfmt --check src test scripts",
@@ -523,6 +523,7 @@
   },
   "devDependencies": {
     "@preact/signals": "2.11.4",
+    "@types/mocha": "10.0.10",
     "@types/node": "^22.18.0",
     "@types/vscode": "1.105.0",
     "@types/vscode-webview": "1.57.5",
