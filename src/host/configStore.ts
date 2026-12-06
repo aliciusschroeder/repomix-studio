@@ -338,17 +338,20 @@ export class ConfigStore {
   }
 
   /**
-   * Writes through a WorkspaceEdit on the document and saves it, so open editors keep their undo history and
-   * cursor. A document VS Code has not caught up with yet (the file was just created or deleted on disk) would
-   * reject the edit, so then the file is written directly.
+   * Writes the file directly, unless an editor holds unsaved changes to it: then the edit goes into that document
+   * (on top of those changes) and the document is saved, so nothing the user typed is lost.
+   *
+   * A document without unsaved changes is never saved, even when its text matches the disk. VS Code checks the
+   * file's modification time on save, and the document can have loaded the same text from an earlier write whose
+   * file-change event it has not processed yet (the file was just created, deleted or rewritten). The save would
+   * then fail with "File Modified Since" and leave the edit behind as unsaved changes. A direct write cannot
+   * conflict, and VS Code reloads the editor from disk, keeping its undo history and cursor.
    */
   private async writeText(uri: vscode.Uri, text: string): Promise<void> {
     const open = vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri.toString());
     const disk = await readText(uri).catch(() => undefined);
-    const inSync = open && (open.isDirty || open.getText() === disk);
-    if (disk !== undefined && (inSync || !open)) {
-      const document = open ?? (await vscode.workspace.openTextDocument(uri));
-      await this.replaceDocument(document, document.getText(), text);
+    if (open?.isDirty && disk !== undefined) {
+      await this.replaceDocument(open, open.getText(), text);
     } else {
       await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(text));
     }
