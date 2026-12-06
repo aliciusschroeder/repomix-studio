@@ -1,0 +1,26 @@
+name: setup
+description: Node from .nvmrc (or an override), npm from packageManager, then npm ci
+inputs:
+  node-version:
+    description: Overrides .nvmrc when set
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        node-version-file: .nvmrc
+        cache: npm
+    # Node 22, 24 and 26 still bundle npm 11; the version comes from packageManager so there is one place to bump it.
+    # The install runs outside the repository so the old npm never evaluates this project's devEngines.
+    - name: npm from packageManager
+      shell: bash
+      run: |
+        version="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+        cd "$RUNNER_TEMP"
+        npm install -g "npm@$version"
+        npm --version
+    - shell: bash
+      run: npm ci
