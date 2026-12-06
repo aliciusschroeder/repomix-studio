@@ -6,7 +6,7 @@
   "singleQuote": true,
   "semi": true,
   "trailingComma": "all",
-  "sortImports": false,
+  "sortImports": { "newlinesBetween": false },
   "sortPackageJson": false,
   "ignorePatterns": ["test/fixtures/**", "**/*.css"]
 }
