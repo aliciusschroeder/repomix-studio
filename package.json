@@ -534,8 +534,11 @@
     "happy-dom": "21.0.4",
     "json5": "2.2.3",
     "jsonc-parser": "3.3.1",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
     "playwright-core": "1.65.0",
     "preact": "11.2.0",
+    "tsrs": "7.1.0-beta.tsrs6",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   },
