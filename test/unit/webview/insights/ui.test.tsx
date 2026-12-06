@@ -52,7 +52,7 @@ async function mount(node: ComponentChildren, patch?: (s: ReturnType<typeof base
 const q = <T extends Element = HTMLElement>(sel: string) => {
   const el = root.querySelector<T & Element>(sel);
   if (!el) throw new Error(`nothing matches ${sel}`);
-  return el as unknown as T;
+  return el;
 };
 const key = (el: Element, k: string) =>
   act(() => {

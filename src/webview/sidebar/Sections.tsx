@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { SectionId } from '../../shared/catalog';
 import type { StudioState } from '../../shared/model';
 import { ScopeCompact } from '../scope/ScopeCompact';
 import { useStore } from '../state/context';
@@ -157,7 +156,7 @@ export function Sections() {
       {ui.filterOpen && <FilterBar found={found} />}
       <div class="rs-sections">
         {visible.map((rows) => {
-          const id = rows.def.id as SectionId;
+          const id = rows.def.id;
           const open = filtering ? !foldedWhileFiltering.has(id) : ui.open.includes(id);
           return (
             <Section

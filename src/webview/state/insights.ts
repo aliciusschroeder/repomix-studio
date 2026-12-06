@@ -294,6 +294,8 @@ export function skippedFiles(universe: UniverseData, scope: ScopeData, tokens: T
       case T_ERROR:
         out.error.push(i);
         break;
+      default:
+        break;
     }
   }
   return out;

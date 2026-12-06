@@ -1,5 +1,5 @@
 // Pure helpers for reading and changing Repomix config objects by dotted path.
-import { OUTPUT_FILE_BY_STYLE, type OutputStyle, REPOMIX_DEFAULTS, type RepomixConfig } from './model';
+import { OUTPUT_FILE_BY_STYLE, REPOMIX_DEFAULTS, type RepomixConfig } from './model';
 
 type Dict = Record<string, unknown>;
 const isDict = (value: unknown): value is Dict => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -63,7 +63,7 @@ export const cloneConfig = <T>(value: T): T => (value === undefined ? value : (J
 /** Repomix's default for a setting. `output.filePath` follows the configured style. */
 export const defaultAt = (path: string, config?: RepomixConfig): unknown => {
   if (path === 'output.filePath') {
-    const style = (config?.output?.style ?? 'xml') as OutputStyle;
+    const style = config?.output?.style ?? 'xml';
     return OUTPUT_FILE_BY_STYLE[style] ?? OUTPUT_FILE_BY_STYLE.xml;
   }
   return getAt(REPOMIX_DEFAULTS, path);

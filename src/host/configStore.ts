@@ -76,7 +76,7 @@ export class ConfigStore {
   get effective(): RepomixConfig {
     if (!this.stagedChanges) return this.base;
     try {
-      return JSON5.parse(this.stagedChanges.text) as RepomixConfig;
+      return JSON5.parse<RepomixConfig>(this.stagedChanges.text);
     } catch {
       return this.base;
     }

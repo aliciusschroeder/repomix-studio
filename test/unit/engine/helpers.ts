@@ -204,4 +204,4 @@ type TokensEvent = Extract<EngineEvent, { event: 'tokens' }>;
 export const finalTokens = (log: EventLog, rev: number): Promise<TokensEvent> =>
   log.waitFor(
     (e): e is TokensEvent => e.event === 'tokens' && e.data.rev === rev && !e.data.states.includes(T_PENDING),
-  ) as Promise<TokensEvent>;
+  );

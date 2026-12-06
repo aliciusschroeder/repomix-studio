@@ -16,6 +16,12 @@
   "rules": {
     "typescript/consistent-type-imports": "error",
     "typescript/no-explicit-any": "warn",
+    // Type-aware rules beyond the correctness category, on trial with tsrs (see the exit rule in docs/DESIGN.md).
+    "typescript/no-misused-promises": "error",
+    // A `default` branch counts as handling the rest; a switch without one must list every case.
+    "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
+    "typescript/only-throw-error": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
     // Vitest takes a failure message as the second argument to expect().
     "vitest/valid-expect": ["error", { "maxArgs": 2 }],
     // The parameterized and randomized tests pick the expectation per case on purpose.

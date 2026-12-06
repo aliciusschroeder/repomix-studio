@@ -269,7 +269,7 @@ export function computeAggregates(
 /** Children of a folder (slot n = root) in the requested order. */
 export function orderedChildren(agg: TreeAggregates, slot: number, sort: TreeSort): Int32Array {
   const s = agg.structure;
-  const list = s.children.subarray(s.childStart[slot] as number, s.childStart[slot + 1] as number);
+  const list = s.children.subarray(s.childStart[slot], s.childStart[slot + 1]);
   if (sort === 'name' || list.length < 2) return list;
   let cached = agg.tokenOrder.get(slot);
   if (!cached) {
@@ -452,7 +452,7 @@ export function flatten(agg: TreeAggregates, scope: ScopeData, opts: FlattenOpti
     if (narrowed && !(keep as Uint8Array)[i]) continue;
     seen[frame] = (seen[frame] as number) + 1;
     rows[length] = i;
-    pos[length] = seen[frame] as number;
+    pos[length] = seen[frame];
     size[length] = total[frame] as number;
     const opened = isOpen(i);
     open[length] = opened ? ROW_OPEN : canOpen(i) ? ROW_CLOSED : ROW_LEAF;

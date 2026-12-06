@@ -84,7 +84,7 @@ let generated: Schema;
 beforeAll(async () => {
   repomix.setLogLevel(-1);
   schema = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8')) as Schema;
-  generated = (await buildSchema()) as Schema;
+  generated = await buildSchema();
 });
 
 describe('generated schema', () => {
