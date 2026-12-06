@@ -60,6 +60,7 @@ export function baseState(config: RepomixConfig = DEFAULT_CONFIG): StudioState {
       excludeTarget: 'customPatterns',
       measure: 'auto',
       packMode: 'file',
+      hiddenHints: [],
     },
   };
 }

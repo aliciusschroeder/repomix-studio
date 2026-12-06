@@ -121,6 +121,7 @@ export function RuleRow({ rule, index, count, compact, dragging, onDragState }: 
   }, [focused]);
 
   const fixHint = (code: string) => store.post({ type: 'rule.fix', id: rule.id, hintCode: code });
+  const dismissHint = (code: string) => store.post({ type: 'hint.dismiss', id: rule.id, hintCode: code });
   const hover = (on: boolean) => {
     if (on) hoveredRule.value = rule.id;
     else if (hoveredRule.peek() === rule.id) hoveredRule.value = undefined;
@@ -252,7 +253,14 @@ export function RuleRow({ rule, index, count, compact, dragging, onDragState }: 
       {!editing && !compact && <p class={`rs-rmeta${words.empty ? ' is-empty' : ''}`}>{words.meta}</p>}
       {!editing && compact && words.empty && <p class="rs-rmeta is-empty">{words.meta}</p>}
       {!editing &&
-        rule.hints.map((h) => <HintLine key={h.code} hint={h} onFix={h.fix ? () => fixHint(h.code) : undefined} />)}
+        rule.hints.map((h) => (
+          <HintLine
+            key={h.code}
+            hint={h}
+            onFix={h.fix ? () => fixHint(h.code) : undefined}
+            onDismiss={() => dismissHint(h.code)}
+          />
+        ))}
     </div>
   );
 }

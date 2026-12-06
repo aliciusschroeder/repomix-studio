@@ -443,6 +443,8 @@ export interface UiPrefs {
   measure: 'auto' | 'onDemand';
   /** What the Pack button produces (`repomixStudio.pack.defaultMode`). */
   packMode: PackMode;
+  /** Hint codes never shown (`repomixStudio.scope.hiddenHints`). */
+  hiddenHints: string[];
 }
 
 export interface HistoryState {

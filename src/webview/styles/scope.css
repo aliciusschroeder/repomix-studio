@@ -535,6 +535,25 @@ body.vscode-high-contrast .rs-rpattern:hover {
   white-space: normal;
 }
 
+/* Like the row tools: shown while the rule is hovered or focused. */
+.rs-hint .rs-hint-dismiss {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  opacity: 0;
+}
+
+.rs-rule:hover .rs-hint-dismiss,
+.rs-rule:focus-within .rs-hint-dismiss {
+  opacity: 1;
+}
+
+.rs-hint .rs-hint-dismiss .codicon {
+  margin-top: 0;
+  color: var(--rs-muted);
+  font-size: 14px;
+}
+
 .rs-redit {
   display: grid;
   flex: 1;

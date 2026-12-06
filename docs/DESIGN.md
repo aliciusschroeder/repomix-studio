@@ -272,7 +272,10 @@ status bar only.
 `Rule[]` is derived from the effective config plus the switched-off rules remembered per root (workspace state
 when `scope.rememberDisabledPatterns`, otherwise memory only). Ids stay stable across edits. Display order per
 list is kept: switching a rule back on re-inserts it at its old position. Hints come from
-`lintPattern` (`src/shared/patterns.ts`).
+`lintPattern` (`src/shared/patterns.ts`). A hint can be dismissed on one rule (`hintDismissals.ts`: kept per
+root in workspace state, keyed by list, pattern and hint code, so editing the pattern shows it again; the
+command Show Dismissed Hints Again clears them). Whole kinds of hints are hidden with `scope.hiddenHints`,
+also while typing; after three dismissals of one kind in a session and root, the host offers to add it there.
 
 ### 5.3 Scope actions (`scopeActions.ts`, pure)
 

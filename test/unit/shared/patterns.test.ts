@@ -1,9 +1,12 @@
 // Pattern hints and pattern builders (src/shared/patterns.ts).
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PatternHint, RuleList } from '../../../src/shared/model';
 import {
   escapeGlob,
   extensionOf,
+  HINT_CODES,
   extensionPattern,
   ignorePatternFor,
   includeNeedsEscaping,
@@ -247,5 +250,21 @@ describe('pattern builders', () => {
     expect(extensionOf('Makefile')).toBe('');
     expect(extensionOf('dir.d/file')).toBe('');
     expect(extensionOf('trailing.')).toBe('');
+  });
+});
+
+describe('HINT_CODES', () => {
+  const ROOT = path.resolve(__dirname, '../../..');
+  it('lists every code lintPattern can produce except empty, and package.json offers the same', () => {
+    const source = fs.readFileSync(path.join(ROOT, 'src/shared/patterns.ts'), 'utf8');
+    const produced = new Set([...source.matchAll(/code: '([\w-]+)'/g)].map((m) => m[1]));
+    produced.delete('empty');
+    expect(new Set(produced)).toEqual(new Set(HINT_CODES));
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+      contributes: { configuration: { properties: Record<string, { items?: { enum?: string[] } }> }[] };
+    };
+    const setting = pkg.contributes.configuration.find((c) => c.properties['repomixStudio.scope.hiddenHints'])!
+      .properties['repomixStudio.scope.hiddenHints']!;
+    expect(setting.items?.enum).toEqual([...HINT_CODES]);
   });
 });

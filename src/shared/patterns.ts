@@ -32,6 +32,33 @@ export const splitPatternList = (text: string): string[] => {
   return out.map((p) => p.trim()).filter((p) => p.length > 0);
 };
 
+/**
+ * Every hint code `lintPattern` can produce that the user may hide (`repomixStudio.scope.hiddenHints`) or
+ * dismiss on a rule. `empty` is left out: it only shows while typing and blocks adding the rule.
+ */
+export const HINT_CODES = [
+  'root-only',
+  'whitespace',
+  'comma',
+  'leading-slash',
+  'dot-slash',
+  'parent-dir',
+  'backslash',
+  'include-negation',
+  'literal-brackets',
+  'negation-unsupported',
+  'covered-by-defaults',
+  'control-file',
+  'level-negation',
+  'folder-needs-glob',
+  'duplicate',
+] as const;
+export type HintCode = (typeof HINT_CODES)[number];
+
+/** Drops the hints whose code is in `hidden`. */
+export const withoutHidden = <T extends { code: string }>(hints: T[], hidden: readonly string[]): T[] =>
+  hidden.length === 0 ? hints : hints.filter((h) => !hidden.includes(h.code));
+
 const stripTrailingSlash = (p: string) => (p.endsWith('/') && !p.endsWith('**/') ? p.replace(/\/+$/, '') : p);
 
 export function lintPattern(list: RuleList, pattern: string, ctx: LintContext): PatternHint[] {

@@ -2,7 +2,7 @@
 // of lines adds one rule per line.
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { FileLevel, PatternHint, RuleList, RuleSets } from '../../../shared/model';
-import { lintPattern, splitPatternList } from '../../../shared/patterns';
+import { lintPattern, splitPatternList, withoutHidden } from '../../../shared/patterns';
 import { useStore } from '../../state/context';
 import type { Store } from '../../state/store';
 import { Select } from '../../ui/Select';
@@ -90,10 +90,11 @@ export function lintFor(store: Store, list: RuleList, text: string, exceptId?: s
   const state = store.state.peek();
   if (!text.trim()) return [];
   const others = (state?.rules ?? []).filter((r) => r.list === list && r.id !== exceptId).map((r) => r.pattern);
-  return lintPattern(list, text, {
+  const hints = lintPattern(list, text, {
     others,
     useDefaultPatterns: store.config.peek().ignore?.useDefaultPatterns !== false,
   }).filter((h) => h.code !== 'empty');
+  return withoutHidden(hints, state?.prefs.hiddenHints ?? []);
 }
 
 export function AddRule({ list, compact, onDone }: { list: RuleList; compact?: boolean; onDone?: () => void }) {

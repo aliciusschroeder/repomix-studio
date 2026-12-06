@@ -13,6 +13,7 @@ describe('validateMessage', () => {
     { type: 'rule.remove', id: 'r1' },
     { type: 'rule.move', id: 'r1', toIndex: 2 },
     { type: 'rule.fix', id: 'r1', hintCode: 'root-only' },
+    { type: 'hint.dismiss', id: 'r1', hintCode: 'root-only' },
     { type: 'source.toggle', id: 'gitignore', enabled: false },
     { type: 'tree.toggle', reqId: 1, path: 'src', isDir: true, include: false },
     { type: 'level.set', path: 'src/a.ts', isDir: false, level: 'treeOnly' },

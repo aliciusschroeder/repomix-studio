@@ -2,6 +2,7 @@
 // Pure: `readSettings` takes a getter so it can be tested without VS Code.
 import type { EngineOptions } from '../shared/engineProtocol';
 import type { UiPrefs } from '../shared/model';
+import { HINT_CODES } from '../shared/patterns';
 
 export interface StudioSettings {
   writeMode: 'auto' | 'manual';
@@ -13,6 +14,7 @@ export interface StudioSettings {
   rememberDisabledPatterns: boolean;
   verifyWithRepomix: boolean;
   openFileOnClick: boolean;
+  hiddenHints: string[];
   watchFiles: boolean;
   scanOnStartup: boolean;
   maxFiles: number;
@@ -38,7 +40,8 @@ type Spec =
   | { key: string; kind: 'enum'; values: readonly string[]; fallback: string }
   | { key: string; kind: 'boolean'; fallback: boolean }
   | { key: string; kind: 'number'; fallback: number; min?: number; max?: number }
-  | { key: string; kind: 'string'; fallback: string };
+  | { key: string; kind: 'string'; fallback: string }
+  | { key: string; kind: 'list'; values: readonly string[]; fallback: readonly string[] };
 
 /** Setting id (without the `repomixStudio.` prefix), type and default, mirroring package.json. */
 export const SETTING_SPECS: Record<keyof StudioSettings, Spec> = {
@@ -61,6 +64,7 @@ export const SETTING_SPECS: Record<keyof StudioSettings, Spec> = {
   rememberDisabledPatterns: { key: 'scope.rememberDisabledPatterns', kind: 'boolean', fallback: true },
   verifyWithRepomix: { key: 'scope.verifyWithRepomix', kind: 'boolean', fallback: true },
   openFileOnClick: { key: 'scope.openFileOnClick', kind: 'boolean', fallback: false },
+  hiddenHints: { key: 'scope.hiddenHints', kind: 'list', values: HINT_CODES, fallback: [] },
   watchFiles: { key: 'scan.watchFiles', kind: 'boolean', fallback: true },
   scanOnStartup: { key: 'scan.onStartup', kind: 'boolean', fallback: false },
   maxFiles: { key: 'scan.maxFiles', kind: 'number', fallback: 50000, min: 1000 },
@@ -105,6 +109,8 @@ const coerce = (spec: Spec, value: unknown): unknown => {
       return typeof value === 'boolean' ? value : spec.fallback;
     case 'string':
       return typeof value === 'string' && value.trim() !== '' ? value : spec.fallback;
+    case 'list':
+      return Array.isArray(value) ? spec.values.filter((v) => value.includes(v)) : [...spec.fallback];
     case 'number': {
       if (typeof value !== 'number' || !Number.isFinite(value)) return spec.fallback;
       return Math.min(spec.max ?? Number.POSITIVE_INFINITY, Math.max(spec.min ?? Number.NEGATIVE_INFINITY, value));
@@ -128,6 +134,7 @@ export const uiPrefsOf = (s: StudioSettings): UiPrefs => ({
   excludeTarget: s.excludeTarget,
   measure: s.measure,
   packMode: s.packDefaultMode,
+  hiddenHints: s.hiddenHints,
 });
 
 export const engineOptionsOf = (s: StudioSettings): EngineOptions => ({
