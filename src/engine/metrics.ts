@@ -176,7 +176,8 @@ export class Metrics {
     const id = this.nextId++;
     return new Promise<T>((resolve, reject) => {
       this.calls.set(id, { resolve, reject });
-      worker.postMessage({ ...request, id });
+      const message: WorkerRequest = { ...request, id };
+      worker.postMessage(message);
     });
   }
 

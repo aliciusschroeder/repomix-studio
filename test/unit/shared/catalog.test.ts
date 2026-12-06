@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { BUDGET_PRESETS, SECTIONS, SETTINGS, settingAt, settingsOf } from '../../../src/shared/catalog';
 import { REPOMIX_DEFAULTS, type RepomixConfig, TRANSFORM_IDS } from '../../../src/shared/model';
 
-/** Configs a user can actually end up with: empty, partial, wrong types, unknown values. */
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Configs a user can actually end up with: empty, partial, wrong types, unknown values. */
 
 const ODD_CONFIGS: unknown[] = [
   {},

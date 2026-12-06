@@ -256,8 +256,7 @@ export function ScopeEditor() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-    // The root element mounts once state arrives; only that transition needs a new observer.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the root mounts once state arrives; only that needs a new observer
   }, [!!state]);
 
   if (!state) return null;
