@@ -49,7 +49,7 @@
   "extensionKind": [
     "workspace"
   ],
-  "main": "./dist/extension.js",
+  "main": "./dist/extension.mjs",
   "activationEvents": [
     "onWebviewPanel:repomixStudio.scopeEditor",
     "workspaceContains:repomix.config.json",

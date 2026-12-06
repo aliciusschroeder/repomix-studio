@@ -1,5 +1,5 @@
 // Build script. Three bundles ship in the extension:
-//   dist/extension.js       extension host (CommonJS, imports `vscode`)
+//   dist/extension.mjs      extension host (ESM, imports `vscode`; VS Code 1.100+ loads an .mjs main with import())
 //   dist/engine.mjs         forked child process that drives Repomix (ESM, `repomix` stays external)
 //   dist/metricsWorker.mjs  worker thread inside the engine (reads, processes and tokenizes files)
 //   dist/webview.js + .css  the UI shared by the sidebar view and the Scope Editor tab
@@ -29,9 +29,9 @@ const common = {
 const host = {
   ...common,
   entryPoints: ['src/host/extension.ts'],
-  outfile: 'dist/extension.js',
+  outfile: 'dist/extension.mjs',
   platform: 'node',
-  format: 'cjs',
+  format: 'esm',
   target: 'node22',
   external: ['vscode'],
 };
